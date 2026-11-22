@@ -1374,10 +1374,41 @@
     }
   }
 
+  // Keeps the drawer inside the *visible* viewport. When the on-screen keyboard
+  // opens (iOS especially), the visual viewport shrinks and iOS may also scroll
+  // the page to reveal the focused input — a position:fixed layer sized to the
+  // layout viewport then ends up partly off-screen or under the keyboard, which
+  // is how the search bar / last results end up unreachable. Pinning the drawer
+  // to visualViewport's offset+height keeps the input row on screen on any
+  // phone, with or without a keyboard.
+  function syncSearchDrawerToViewport(){
+    const drawer = document.getElementById('searchDrawer');
+    const vv = window.visualViewport;
+    if(!drawer || !vv) return;
+    const keyboardUp = (window.innerHeight - vv.height) > 120;
+    drawer.style.top = vv.offsetTop + 'px';
+    drawer.style.bottom = 'auto';
+    drawer.style.height = vv.height + 'px';
+    // The home-indicator inset is irrelevant while the keyboard covers it.
+    drawer.style.paddingBottom = keyboardUp ? '0px' : '';
+  }
+  function resetSearchDrawerViewport(){
+    const drawer = document.getElementById('searchDrawer');
+    if(!drawer) return;
+    drawer.style.top = '';
+    drawer.style.bottom = '';
+    drawer.style.height = '';
+    drawer.style.paddingBottom = '';
+  }
   function openSearchInner(){
     const drawer = document.getElementById('searchDrawer');
     drawer.classList.add('show');
     document.body.style.overflow = 'hidden';
+    if(window.visualViewport){
+      syncSearchDrawerToViewport();
+      window.visualViewport.addEventListener('resize', syncSearchDrawerToViewport);
+      window.visualViewport.addEventListener('scroll', syncSearchDrawerToViewport);
+    }
     renderRecentSearches();
     setTimeout(() => {
       const input = document.getElementById('searchInput');
@@ -1388,6 +1419,11 @@
     const drawer = document.getElementById('searchDrawer');
     drawer.classList.remove('show');
     document.body.style.overflow = '';
+    if(window.visualViewport){
+      window.visualViewport.removeEventListener('resize', syncSearchDrawerToViewport);
+      window.visualViewport.removeEventListener('scroll', syncSearchDrawerToViewport);
+    }
+    resetSearchDrawerViewport();
   }
 
   let searchDebounce = null;

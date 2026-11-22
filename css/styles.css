@@ -1673,9 +1673,16 @@ body.splash-active { overflow: hidden; }
 }
 
 /* === SWRV Global Search Drawer === */
-.search-drawer{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(14,10,6,0.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+/* Padding is max(20px, safe-area inset) on every side: with viewport-fit=cover
+   the page extends under the iPhone status bar/notch/home indicator and under
+   landscape side cut-outs, and this full-bleed layer used to start at y=0 — so
+   on a phone the search bar itself sat hidden under the status bar. */
+.search-drawer{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(14,10,6,0.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:20px;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain}
 .search-drawer.show{display:flex}
-.search-drawer-inner{width:100%;max-width:780px;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,0.5);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+/* max-height:100% (of the drawer's padded box) instead of 100vh-40px: 100vh on
+   mobile browsers includes the area behind the URL/tool bars, and a fixed 40px
+   ignores the safe-area insets. */
+.search-drawer-inner{width:100%;max-width:780px;background:var(--bg-1);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,0.5);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:100%}
 .search-input-wrap{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--bg-2);gap:10px;flex-shrink:0}
 .search-input-icon{font-size:18px;opacity:0.8}
 .search-input{flex:1;background:transparent;border:none;outline:none;color:var(--fg);font-size:17px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',inherit;padding:8px 4px;-webkit-appearance:none}
@@ -1709,7 +1716,9 @@ body.splash-active { overflow: hidden; }
 .search-no-results-suggestion{color:var(--gold);text-decoration:underline;cursor:pointer}
 .search-loading{text-align:center;color:var(--fg-dim);padding:20px;font-size:12px}
 @media (max-width: 600px){
-  .search-drawer{padding:0}
+  /* Full-screen sheet, but kept inside the safe area so the input row is never
+     under the status bar/notch and the last result clears the home indicator. */
+  .search-drawer{padding:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .search-drawer-inner{max-width:100%;height:100%;max-height:100%;border-radius:0;border:none}
   .search-input{font-size:16px}
 }
@@ -2074,6 +2083,12 @@ body{
 }
 .search-drawer-inner{
   max-width:min(980px,96vw);
+}
+/* This unconditional rule comes later in the file than the phone override
+   above and was silently winning, leaving phones with a 96vw card instead of
+   the full-width sheet the phone rules intend. */
+@media (max-width: 600px){
+  .search-drawer-inner{max-width:100%}
 }
 @media (max-width: 1020px){
   .study-nav-bar{
