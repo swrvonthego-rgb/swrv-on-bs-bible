@@ -2672,18 +2672,21 @@ function _getTextHighlights(){try{return JSON.parse(localStorage.getItem('swrv_t
 function _saveTextHighlights(a){localStorage.setItem('swrv_text_hl',JSON.stringify(a));}
 
 // Wrap target text inside el with a <mark> and save to storage
-function _wrapTextInElement(el, targetText, color, ref){
+function _wrapTextInElement(el, targetText, color, ref, off){
   if(!el||!targetText) return false;
   var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false);
   var textNodes=[],node;
+  var usePos=(typeof off==='number'&&off>=0);
   while((node=walker.nextNode())){
     var p=node.parentElement,inMark=false;
-    while(p&&p!==el){if(p.tagName==='MARK'){inMark=true;break;}p=p.parentElement;}
+    // With a saved position we count every character (marks included) so the
+    // offset means the same thing before and after other highlights exist.
+    if(!usePos){while(p&&p!==el){if(p.tagName==='MARK'){inMark=true;break;}p=p.parentElement;}}
     if(!inMark) textNodes.push(node);
   }
   var pos=0,segments=textNodes.map(function(n){var s={node:n,start:pos,end:pos+n.textContent.length};pos=s.end;return s;});
   var full=textNodes.map(function(n){return n.textContent;}).join('');
-  var idx=full.indexOf(targetText);
+  var idx=(usePos&&full.substr(off,targetText.length)===targetText)?off:full.indexOf(targetText);
   if(idx<0) return false;
   var end=idx+targetText.length;
   var inv=segments.filter(function(s){return s.end>idx&&s.start<end;});
@@ -2706,14 +2709,77 @@ function _reapplyTextHighlights(){
     var verseEl=document.getElementById(refId);
     if(!verseEl) return;
     var textEl=verseEl.querySelector('.verse-text');
-    if(textEl) _wrapTextInElement(textEl,h.text,h.color,h.ref);
+    if(textEl) _wrapTextInElement(textEl,h.text,h.color,h.ref,h.off);
   });
 }
 
 // Floating toolbar shown above a text selection
 // Uses selectionchange + debounce — the correct approach for iOS text handles
 (function(){
-  var _toolbar=null,_savedRange=null,_savedRef=null,_debounceTimer=null;
+  var _toolbar=null,_savedRange=null,_savedRef=null,_debounceTimer=null,_savedSnapKey=null;
+
+  // ---- Whole-word snapping ------------------------------------------------
+  // A selection is always widened/trimmed to complete words: no half words
+  // ("lit|erally"), no leading/trailing spaces or punctuation. Works on the
+  // text nodes inside one .verse-text element.
+  var WORD_RE=/[\p{L}\p{N}\p{M}]/u;           // letters, digits, accents/niqqud
+  function _isWordCh(ch){ return !!ch&&(WORD_RE.test(ch)||ch==="'"||ch==='\u2019'||ch==='-'); }
+  function _isCore(ch){ return !!ch&&WORD_RE.test(ch); }   // letter/digit only
+  function _textNodesOf(root){
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),a=[],n;
+    while((n=w.nextNode())) a.push(n);
+    return a;
+  }
+  // Snap a Range to whole words inside textEl. Returns a new Range or null.
+  function _snapRange(range,textEl){
+    var nodes=_textNodesOf(textEl);
+    if(!nodes.length) return null;
+    // flatten to one string with a node/offset map
+    var full='',map=[];
+    nodes.forEach(function(n){ map.push({n:n,start:full.length}); full+=n.nodeValue; });
+    function toIdx(container,offset){
+      if(container.nodeType===3){
+        for(var i=0;i<map.length;i++) if(map[i].n===container) return map[i].start+offset;
+        return null;
+      }
+      // element container: offset counts child nodes
+      var child=container.childNodes[offset];
+      if(child){ for(var j=0;j<map.length;j++){ if(child===map[j].n||child.contains(map[j].n)) return map[j].start; } }
+      var last=container.childNodes[offset-1];
+      if(last){ for(var k=map.length-1;k>=0;k--){ if(last===map[k].n||last.contains(map[k].n)) return map[k].start+map[k].n.nodeValue.length; } }
+      return null;
+    }
+    function fromIdx(i){
+      for(var m=0;m<map.length;m++){
+        var end=map[m].start+map[m].n.nodeValue.length;
+        if(i<=end) return {node:map[m].n,offset:i-map[m].start};
+      }
+      var l=map[map.length-1]; return {node:l.n,offset:l.n.nodeValue.length};
+    }
+    var a=toIdx(range.startContainer,range.startOffset),b=toIdx(range.endContainer,range.endOffset);
+    if(a===null||b===null) return null;
+    if(a>b){var t=a;a=b;b=t;}
+    // trim spaces/punctuation off both ends of what was dragged...
+    while(a<b&&!_isCore(full.charAt(a))) a++;
+    while(b>a&&!_isCore(full.charAt(b-1))) b--;
+    if(a>=b) return null;
+    // ...then grow each end out to the edge of the word it landed in
+    while(a>0&&_isWordCh(full.charAt(a-1))&&_isCore(full.charAt(a))) a--;
+    while(b<full.length&&_isWordCh(full.charAt(b))&&_isCore(full.charAt(b-1))) b++;
+    // an apostrophe/hyphen at the very edge is not part of the highlight
+    while(a<b&&!_isCore(full.charAt(a))) a++;
+    while(b>a&&!_isCore(full.charAt(b-1))) b--;
+    if(a>=b) return null;
+    var s=fromIdx(a),e=fromIdx(b),r=document.createRange();
+    r.setStart(s.node,s.offset); r.setEnd(e.node,e.offset);
+    r._off=a; r._text=full.slice(a,b);
+    return r;
+  }
+  function _verseTextElOf(node){
+    var el=node&&(node.nodeType===3?node.parentElement:node);
+    while(el&&el!==document.body){ if(el.classList&&el.classList.contains('verse-text')) return el; el=el.parentElement; }
+    return null;
+  }
 
   function _refFromVerseEl(el){
     var v=el;
@@ -2740,9 +2806,9 @@ function _reapplyTextHighlights(){
   }
 
   function _showToolbar(range,ref){
-    if(_toolbar&&_savedRef===ref) return;
+    if(_toolbar&&_savedRef===ref){ _savedRange=range.cloneRange(); _savedRange._off=range._off; _savedRange._text=range._text; return; }
     _removeToolbar();
-    _savedRange=range.cloneRange();_savedRef=ref;
+    _savedRange=range.cloneRange();_savedRange._off=range._off;_savedRange._text=range._text;_savedRef=ref;
     var tb=document.createElement('div');
     tb.id='hlFloatBar';tb.className='hl-toolbar';
     var colors=[{c:'yellow',bg:'#f5d000',l:'Yellow'},{c:'red',bg:'#ff5252',l:'Red'},{c:'green',bg:'#43d68a',l:'Green'},{c:'purple',bg:'#b47fff',l:'Purple'}];
@@ -2763,7 +2829,17 @@ function _reapplyTextHighlights(){
     while(el&&el!==document.body){
       if(el.classList&&el.classList.contains('verse-text')){
         var ref=_refFromVerseEl(el);
-        if(ref){ _showToolbar(sel.getRangeAt(0),ref); return; }
+        if(ref){
+          var raw=sel.getRangeAt(0),snapped=_snapRange(raw,el);
+          if(!snapped){ _removeToolbar(); return; }
+          // Visually snap the on-screen selection to whole words too (only when it differs,
+          // so we never fight the user's handles while they are still dragging).
+          if(snapped.startContainer!==raw.startContainer||snapped.startOffset!==raw.startOffset||
+             snapped.endContainer!==raw.endContainer||snapped.endOffset!==raw.endOffset){
+            try{ sel.removeAllRanges(); sel.addRange(snapped); }catch(e){}
+          }
+          _savedSnapKey=null; _showToolbar(snapped,ref); return;
+        }
       }
       el=el.parentElement;
     }
@@ -2806,14 +2882,18 @@ function _reapplyTextHighlights(){
 
   window._commitHL=function(color){
     if(!_savedRange||!_savedRef) return;
-    var text=_savedRange.toString().trim();
-    if(!text){_removeToolbar();return;}
     var refId=_savedRef.replace(/[^a-z0-9]/gi,'_');
     var verseEl=document.getElementById(refId);
     var textEl=verseEl&&verseEl.querySelector('.verse-text');
-    if(textEl) _wrapTextInElement(textEl,text,color,_savedRef);
-    var stored=_getTextHighlights().filter(function(h){return!(h.ref===_savedRef&&h.text===text);});
-    stored.push({ref:_savedRef,text:text,color:color,id:Date.now()});
+    // Re-snap at the moment of tapping a colour, so even a late handle nudge
+    // can never save a partial word or a space.
+    var snap=textEl&&_snapRange(_savedRange,textEl);
+    var text=snap?snap._text:_savedRange.toString().trim();
+    var off=snap?snap._off:-1;
+    if(!text){_removeToolbar();return;}
+    if(textEl) _wrapTextInElement(textEl,text,color,_savedRef,off>=0?off:undefined);
+    var stored=_getTextHighlights().filter(function(h){return!(h.ref===_savedRef&&h.text===text&&h.off===off);});
+    stored.push({ref:_savedRef,text:text,off:off,color:color,id:Date.now()});
     _saveTextHighlights(stored);
     window.getSelection().removeAllRanges();
     _removeToolbar();

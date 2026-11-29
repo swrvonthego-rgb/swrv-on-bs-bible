@@ -892,10 +892,33 @@
   // --------------------------- Search Runner ---------------------------
   function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
+  // Normalise text for phrase matching: lowercase, straight apostrophes, and
+  // every run of punctuation/whitespace collapsed to a single space — so the
+  // search "where art thou" finds "Where art thou?" and quotes typed around a
+  // phrase never count as part of it. Letters/digits/combining marks from any
+  // script are kept, so Greek and Hebrew behave the same as English.
+  function normText(s){
+    return String(s||'').toLowerCase()
+      .replace(/[\u2018\u2019\u02bc`]/g,"'")
+      .replace(/(^|[^\p{L}\p{N}\p{M}])'+|'+(?=$|[^\p{L}\p{N}\p{M}])/gu,' ')
+      .replace(/[^\p{L}\p{N}\p{M}'\s]/gu,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function recNorm(rec){
+    if(!rec._n) rec._n = {
+      d: ' ' + normText(rec.displayedText || rec.searchText) + ' ',
+      t: ' ' + normText(rec.searchText) + ' ',
+      title: ' ' + normText(rec.title) + ' '
+    };
+    return rec._n;
+  }
+
   function runSearchQuery(q){
     if(!q || !q.trim()) return null;
     const query = q.trim();
-    const queryLower = query.toLowerCase();
+    // "quoted text" = exact phrase only. Quote marks are never part of the match.
+    const isQuoted = /^["\u201c\u201d\u201e\u00ab].*["\u201c\u201d\u201f\u00bb]$/.test(query) && query.length > 2;
+    const queryLower = normText(query);
     const isShort = queryLower.length < 2;
 
     // First: check if this is a verse reference
@@ -967,8 +990,7 @@
     // for plain token-hit scoring so "in" doesn't score like "rooted" does.
     const meaningfulTokens = tokens.filter(t => !SEARCH_STOPWORDS.has(t));
     const scoreTokens = meaningfulTokens.length ? meaningfulTokens : tokens;
-    const phraseEscaped = escapeRegex(phrase);
-    const phraseRe = new RegExp('\\b'+phraseEscaped+'\\b','i');
+    const wordPhrase = ' ' + phrase + ' '; // whole-word phrase probe
 
     // Current chapter for context boost (per spec: boost current-chapter results)
     const curBook = window.currentBook;
@@ -1009,17 +1031,27 @@
       const txt = rec.searchText;
       const displayedTxt = rec.displayedText || txt;
       const supportTxt = rec.supportText || '';
-      // Exact phrase match — biggest boost. For Scripture, displayed Bible text
-      // is treated as higher quality than support/root metadata so searches like
-      // “Christ” do not look like random OT root matches are better than NT verses.
-      if(displayedTxt.indexOf(phrase) !== -1){
-        score += rec.priority * 14;
+      // Exact phrase match — biggest boost. Compared on normalised text and on
+      // whole-word boundaries, so punctuation in the verse never breaks a phrase
+      // and "art" no longer matches inside "heart". For Scripture, displayed Bible
+      // text outranks support/root metadata.
+      const nr = recNorm(rec);
+      const wholeDisp = nr.d.indexOf(wordPhrase) !== -1;
+      const wholeTxt = !wholeDisp && nr.t.indexOf(wordPhrase) !== -1;
+      const wholeTitle = nr.title.indexOf(wordPhrase) !== -1;
+      if(isQuoted && !wholeDisp && !wholeTxt && !wholeTitle) continue; // exact only
+      if(wholeDisp){
+        score += rec.priority * 14 + 350;
         matchedIn = 'Bible text';
-        if(phraseRe.test(displayedTxt)) score += 350;
-      } else if(txt.indexOf(phrase) !== -1){
-        score += rec.priority * 7;
+      } else if(wholeTxt){
+        score += rec.priority * 7 + 120;
         matchedIn = 'phrase';
-        if(phraseRe.test(txt)) score += 120;
+      } else if(!isQuoted && nr.d.indexOf(phrase) !== -1){
+        score += rec.priority * 5;       // inside a longer word (e.g. "begin" in "beginning")
+        matchedIn = 'Bible text';
+      } else if(!isQuoted && nr.t.indexOf(phrase) !== -1){
+        score += rec.priority * 2.5;
+        matchedIn = 'phrase';
       }
       // Token matches. Scored on the meaningful (non-stopword) tokens so common
       // words like "in"/"the" can't make a weak, mostly-irrelevant match look
@@ -1028,9 +1060,10 @@
       // credit so definitions/roots enrich search without hijacking it.
       let tokenHits = 0;
       let displayedTokenHits = 0;
-      for(const tok of scoreTokens){
-        if(txt.indexOf(tok) !== -1) tokenHits++;
-        if(displayedTxt.indexOf(tok) !== -1) displayedTokenHits++;
+      if(!isQuoted) for(const tok of scoreTokens){
+        const wt = ' ' + tok + ' ';
+        if(nr.t.indexOf(wt) !== -1 || txt.indexOf(tok) !== -1) tokenHits++;
+        if(nr.d.indexOf(wt) !== -1 || displayedTxt.indexOf(tok) !== -1) displayedTokenHits++;
       }
       if(displayedTokenHits === scoreTokens.length && scoreTokens.length>0){
         score += rec.priority * 5;
@@ -1049,9 +1082,8 @@
       }
 
       // Title hits — significant boost
-      const titleLower = (rec.title||'').toLowerCase();
-      if(titleLower === phrase){ score += rec.priority * 30; matchedIn = 'exact title'; }
-      else if(titleLower.indexOf(phrase) !== -1){ score += rec.priority * 15; matchedIn = matchedIn || 'title'; }
+      if(nr.title === wordPhrase){ score += rec.priority * 30; matchedIn = 'exact title'; }
+      else if(wholeTitle){ score += rec.priority * 15; matchedIn = matchedIn || 'title'; }
 
       // Current-chapter boost — nudges results from the chapter someone's
       // already reading, but only once they've matched something real; a
@@ -1098,9 +1130,8 @@
       // prevents searches like “Christ” from being flooded by OT “anointing”
       // metadata before the NT verses that actually say Christ.
       const directScripture = scripture.filter(row => {
-        const dt = (row.rec.displayedText || '').toLowerCase();
-        const title = (row.rec.title || '').toLowerCase();
-        return dt.indexOf(phrase) !== -1 || title.indexOf(phrase) !== -1;
+        const nr = recNorm(row.rec);
+        return nr.d.indexOf(wordPhrase) !== -1 || nr.title.indexOf(wordPhrase) !== -1;
       });
       const supportScripture = scripture.filter(row => !directScripture.includes(row));
       if(directScripture.length < 20) return rows;
@@ -1170,8 +1201,28 @@
   function highlight(text, query){
     if(!text) return '';
     if(!query) return _esc(text);
-    const re = new RegExp('('+escapeRegex(query)+')', 'gi');
-    return _esc(text).replace(re, '<mark>$1</mark>');
+    const words = normText(query).split(' ').filter(Boolean);
+    if(!words.length) return _esc(text);
+    const GAP = '[^\\p{L}\\p{N}\\p{M}]+';
+    const W = '(?<![\\p{L}\\p{N}\\p{M}])', E = '(?![\\p{L}\\p{N}\\p{M}])';
+    const src = String(text);
+    let re;
+    try {
+      re = new RegExp(W+'('+words.map(escapeRegex).join(GAP)+')'+E, 'giu');
+      if(!re.test(src)){
+        const alt = words.filter(w => w.length > 1 && !SEARCH_STOPWORDS.has(w)).map(escapeRegex);
+        re = alt.length ? new RegExp(W+'('+alt.join('|')+')'+E, 'giu') : null;
+      }
+    } catch(e){ re = null; }
+    if(!re) return _esc(src);
+    re.lastIndex = 0;
+    let out = '', last = 0, m;
+    while((m = re.exec(src)) !== null){
+      if(!m[0]){ re.lastIndex++; continue; }
+      out += _esc(src.slice(last, m.index)) + '<mark>' + _esc(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+    }
+    return out + _esc(src.slice(last));
   }
   function _esc(s){
     return (s||'').toString()
