@@ -50,5 +50,16 @@
     }
   }
 
-  idle(pump);
+  // Data-friendly start: never compete with the first chapter render. Wait
+  // until the page has loaded and settled; on Data Saver / very slow
+  // connections, wait until the reader actually opens Search.
+  var started=false;
+  function start(){ if(started) return; started=true; idle(pump); }
+  window.SWRV_startBiblePreload = start;
+  var c=navigator.connection||{};
+  var frugal=c.saveData||/(^|-)2g$/.test(c.effectiveType||'');
+  if(!frugal){
+    var go=function(){ setTimeout(start, 2500); };
+    if(document.readyState==='complete') go(); else window.addEventListener('load', go, {once:true});
+  }
 })();

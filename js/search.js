@@ -1452,6 +1452,7 @@
     drawer.style.paddingBottom = '';
   }
   function openSearchInner(){
+    if(window.SWRV_startBiblePreload) window.SWRV_startBiblePreload();
     const drawer = document.getElementById('searchDrawer');
     drawer.classList.add('show');
     document.body.style.overflow = 'hidden';

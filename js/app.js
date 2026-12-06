@@ -33,6 +33,21 @@ function dismissSplash(){
     }, 700);
   }
 }
+// === Shareable verse links: ?b=<BookSlug>&c=<chapter>&v=<verse> ===
+// Opens straight to the verse (skipping the landing page), then cleans the URL.
+(function(){
+  try{
+    var q=new URLSearchParams(location.search), b=q.get('b'), c=parseInt(q.get('c'),10), v=parseInt(q.get('v'),10)||1;
+    if(!b||!c) return;
+    var ok=window.BIBLE_INDEX&&window.BIBLE_INDEX.some(function(x){return x.slug===b;});
+    if(ok){
+      localStorage.setItem('swrv_book',b); localStorage.setItem('swrv_chapter',String(c)); localStorage.setItem('swrv_verse',String(v));
+      localStorage.setItem('swrv_has_visited','1'); sessionStorage.setItem('swrv_entered','1');
+    }
+    history.replaceState(null,'',location.pathname+location.hash);
+  }catch(e){}
+})();
+
 // Show landing page on every new session; skip only within same tab session
 (function(){
   const splash = document.getElementById('splashCover');
@@ -1501,6 +1516,7 @@ function renderVerse(v){
   const _bEText=displayText.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' ').substring(0,150);
   verseHtml.push('<button class="verse-study-chip verse-bm-chip" id="bm_'+_bRefId+'" onclick="toggleBookmark(\''+_bERef+'\',\''+_bEText+'\')" title="Bookmark this verse">🔖</button>');
   verseHtml.push('<button class="verse-study-chip verse-note-chip" id="note_'+_bRefId+'" onclick="openNote(\''+_bERef+'\')" title="Add a note">📝 Note</button>');
+  verseHtml.push('<button class="verse-study-chip verse-share-chip" onclick="shareVerse(\''+_bERef+'\')" title="Share or copy this verse" aria-label="Share '+escapeHtml(v.ref)+'">↗ Share</button>');
 
   if(v.numberingNote)verseHtml.push('<div class="numbering-note">📖 '+escapeHtml(v.numberingNote)+'</div>');
   const sourceKeys=v.sources?Object.keys(v.sources):[];
@@ -2662,6 +2678,43 @@ function _loadSavedPosition(book,chapter){
   }
 }
 
+
+/* ============================================================
+   SHARE / COPY A VERSE — like every top Bible app.
+   Builds “text” — Ref + a link that opens straight to that verse.
+   Uses the phone's native share sheet when available, else copies.
+   ============================================================ */
+function _swrvToast(msg){
+  var t=document.getElementById('swrvToast');
+  if(!t){t=document.createElement('div');t.id='swrvToast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');
+    t.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100001;padding:10px 16px;border-radius:999px;background:rgba(20,16,28,.94);color:#f3e9d2;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center';
+    document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.opacity='0';},1800);
+}
+function _swrvCopy(text){
+  if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise(function(res,rej){try{var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();res();}catch(e){rej(e);}});
+}
+function _swrvVerseLink(ref){
+  var m=String(ref).match(/(\d+):(\d+)\s*$/);
+  var url=location.origin+location.pathname;
+  if(m) url+='?b='+encodeURIComponent(window.currentBook||'')+'&c='+m[1]+'&v='+m[2];
+  return url;
+}
+window.shareVerse=function(ref, selectedText){
+  var el=document.getElementById(String(ref).replace(/[^a-z0-9]/gi,'_'));
+  var vt=el&&el.querySelector('.verse-text');
+  var text=(selectedText||(vt?vt.textContent:'')).replace(/\s+/g,' ').trim();
+  var url=_swrvVerseLink(ref);
+  var body='“'+text+'” — '+ref;
+  if(navigator.share){
+    navigator.share({title:ref,text:body,url:url}).catch(function(e){ if(e&&e.name!=='AbortError') _swrvCopy(body+'\n'+url).then(function(){_swrvToast('Copied '+ref);}); });
+  } else {
+    _swrvCopy(body+'\n'+url).then(function(){_swrvToast('Copied '+ref+' — paste anywhere');},function(){_swrvToast('Could not copy');});
+  }
+};
+window._swrvToast=_swrvToast;
+
 /* ============================================================
    TEXT-SELECTION HIGHLIGHTING
    Users select any text in a verse → floating color toolbar appears
@@ -2811,10 +2864,16 @@ function _reapplyTextHighlights(){
     _savedRange=range.cloneRange();_savedRange._off=range._off;_savedRange._text=range._text;_savedRef=ref;
     var tb=document.createElement('div');
     tb.id='hlFloatBar';tb.className='hl-toolbar';
+    // On phones the 4 colour labels + Remove/Copy/Share don't fit: show colour
+    // dots only and let the bar scroll sideways instead of clipping buttons.
+    var narrow=window.innerWidth<600;
+    if(narrow){ tb.style.maxWidth='calc(100vw - 16px)'; tb.style.overflowX='auto'; }
     var colors=[{c:'yellow',bg:'#f5d000',l:'Yellow'},{c:'red',bg:'#ff5252',l:'Red'},{c:'green',bg:'#43d68a',l:'Green'},{c:'purple',bg:'#b47fff',l:'Purple'}];
     tb.innerHTML=colors.map(function(x){
-      return '<button class="hl-tb-btn" ontouchend="event.preventDefault();window._commitHL(\''+x.c+'\')" onclick="window._commitHL(\''+x.c+'\')"><span class="hl-tb-dot" style="background:'+x.bg+';"></span>'+x.l+'</button>';
-    }).join('')+'<button class="hl-tb-clear" ontouchend="event.preventDefault();window._clearHL()" onclick="window._clearHL()">Remove</button>';
+      return '<button class="hl-tb-btn" aria-label="Highlight '+x.l+'" ontouchend="event.preventDefault();window._commitHL(\''+x.c+'\')" onclick="window._commitHL(\''+x.c+'\')"><span class="hl-tb-dot" style="background:'+x.bg+';"></span>'+(narrow?'':x.l)+'</button>';
+    }).join('')+'<button class="hl-tb-clear" ontouchend="event.preventDefault();window._clearHL()" onclick="window._clearHL()">Remove</button>'
+      +'<button class="hl-tb-clear" ontouchend="event.preventDefault();window._shareHL(true)" onclick="window._shareHL(true)">Copy</button>'
+      +'<button class="hl-tb-clear" ontouchend="event.preventDefault();window._shareHL(false)" onclick="window._shareHL(false)">Share</button>';
     document.body.appendChild(tb);_toolbar=tb;
   }
 
@@ -2897,6 +2956,14 @@ function _reapplyTextHighlights(){
     _saveTextHighlights(stored);
     window.getSelection().removeAllRanges();
     _removeToolbar();
+  };
+
+  window._shareHL=function(copyOnly){
+    if(!_savedRange||!_savedRef) return;
+    var ref=_savedRef, txt=(_savedRange._text||_savedRange.toString()).replace(/\s+/g,' ').trim();
+    window.getSelection().removeAllRanges(); _removeToolbar();
+    if(copyOnly){ _swrvCopy('“'+txt+'” — '+ref).then(function(){_swrvToast('Copied');},function(){_swrvToast('Could not copy');}); }
+    else window.shareVerse(ref, txt);
   };
 
   window._clearHL=function(){

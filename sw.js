@@ -14,7 +14,7 @@
 // installed/cached can keep serving old script/style bytes indefinitely,
 // even though the server is already serving the new deploy (cache-first
 // below never re-checks the network for a URL it already has cached).
-const CACHE_NAME = 'swrv-kingdom-bible-v20261129ux2';
+const CACHE_NAME = 'swrv-kingdom-bible-v20261206ux3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -25,14 +25,14 @@ const CORE_ASSETS = [
   './css/side-dock.css?v=20260819dockfix10',
   './css/button-feel.css?v=20260819feel1',
   // Active JS bundle
-  './js/app.js?v=20261129ux2',
+  './js/app.js?v=20261206ux3',
   './js/tour.js?v=20260729tourfix1',
   './js/chapter-context.js?v=20260918merge1',
   './js/floating-widgets.js?v=20260804dock1',
   './js/side-dock.js?v=20260819dockfix4',
   './js/audio-bible.js?v=20260825highlightui1',
-  './js/search.js?v=20261129ux2',
-  './js/preload-bible.js?v=20260721search1',
+  './js/search.js?v=20261206ux3',
+  './js/preload-bible.js?v=20261206ux3',
   './js/enrichments.js?v=20260825def1',
   // PWA icons + splash
   './assets/cover.png',
