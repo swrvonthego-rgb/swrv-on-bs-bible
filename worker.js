@@ -129,6 +129,13 @@ export default {
     function json(obj, status) {
       return new Response(JSON.stringify(obj), { status: status || 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
     }
+    // The deploy token can't run D1 migrations, so tables added after the
+    // first setup are created here on first use (cheap no-op afterwards).
+    async function ensureUserState() {
+      if (!env.DB || globalThis.__userStateReady) return;
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_state (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, data TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL)").run();
+      globalThis.__userStateReady = true;
+    }
     async function requireSession(req) {
       if (!env.SESSION_SECRET) return null;
       const authz = req.headers.get('Authorization') || '';
@@ -254,7 +261,7 @@ export default {
       const ts = String(nowSec());
       const state = ts + '.' + (await hmacHex(ts, env.SESSION_SECRET || 'dev-only'));
       const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-      authUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID);
+      authUrl.searchParams.set('client_id', String(env.GOOGLE_CLIENT_ID).trim());
       authUrl.searchParams.set('redirect_uri', redirectUri);
       authUrl.searchParams.set('response_type', 'code');
       authUrl.searchParams.set('scope', 'openid email profile');
@@ -283,7 +290,7 @@ export default {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({
-            code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+            code, client_id: String(env.GOOGLE_CLIENT_ID).trim(), client_secret: String(env.GOOGLE_CLIENT_SECRET).trim(),
             redirect_uri: redirectUri, grant_type: 'authorization_code'
           })
         });
@@ -425,6 +432,7 @@ export default {
       const session = await requireSession(request);
       if (!session) return json({ error: 'not signed in' }, 401);
       if (!env.DB) return json({ error: 'database not configured yet' }, 501);
+      await ensureUserState();
       if (request.method === 'GET') {
         const row = await env.DB.prepare('SELECT data, updated_at FROM user_state WHERE user_id = ?').bind(session.uid).first();
         let data = null;
@@ -447,6 +455,7 @@ export default {
       if (!session) return json({ error: 'not signed in' }, 401);
       if (!env.DB) return json({ error: 'database not configured yet' }, 501);
       try {
+        await ensureUserState();
         await env.DB.batch([
           env.DB.prepare('DELETE FROM notes WHERE user_id = ?').bind(session.uid),
           env.DB.prepare('DELETE FROM bookmarks WHERE user_id = ?').bind(session.uid),
