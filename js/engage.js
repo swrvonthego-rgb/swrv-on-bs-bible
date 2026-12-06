@@ -189,7 +189,7 @@
   // Once per day, a small nudge that opens Today (never on top of other dialogs).
   function dailyNudge(){
     if(LS.getItem('swrv_today_nudge') === dayKey()) return;
-    if(document.body.classList.contains('splash-active') || document.querySelector('.modal.show, .study-sheet.open, #todayPanel.show')) return;
+    if(document.body.classList.contains('splash-active') || document.querySelector('.modal.show, .study-sheet.open, #todayPanel.show, .tour-overlay.show')) return;
     LS.setItem('swrv_today_nudge', dayKey());
     var s = streakInfo(), r = votdRef();
     var pill = document.createElement('button');
