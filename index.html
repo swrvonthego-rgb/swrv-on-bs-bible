@@ -31,12 +31,13 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261129ux2">
+<link rel="stylesheet" href="css/styles.css?v=20261206ux4">
 <link rel="stylesheet" href="css/audio-sync.css?v=20260820audio1">
 <link rel="stylesheet" href="css/chapter-context.css?v=20260818ctx1">
 <link rel="stylesheet" href="css/side-dock.css?v=20260819dockfix10">
 <link rel="stylesheet" href="css/dead-sea-scrolls.css?v=20261105dss1">
 <link rel="stylesheet" href="css/button-feel.css?v=20260819feel1">
+<link rel="stylesheet" href="css/engage.css?v=20261206eng1">
 </head>
 <body data-theme="vintage">
 <!-- SWRV Kingdom Bible — immersive landing page (shows every visit) -->
@@ -178,6 +179,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
         <div class="more-menu-section-label">Tools</div>
         <button id="prehistoryBtn" class="more-menu-item" onclick="closeMoreMenu();showModal('prehistory')"><span>📜</span> Before Genesis</button>
         <button id="layerFiltersBtn" class="more-menu-item" onclick="toggleLayerFilters()" title="Choose which study layers appear in the Study panel" aria-haspopup="true"><span>🎛</span> Layers</button>
+        <button class="more-menu-item" onclick="openToday()" title="Reading streak, reading plans and verse of the day"><span>☀️</span> Today &amp; Reading Plans</button>
         <button id="memoryBtn" class="more-menu-item" onclick="closeMoreMenu();showModal('memory')" title="Your bookmarks, highlights, and notes"><span>📌</span> Memory</button>
         <button class="more-menu-item" onclick="closeMoreMenu();showModal('strongs')"><span>📔</span> Dictionary</button>
         <button id="libraryBtn" class="more-menu-item" onclick="closeMoreMenu();showModal('library')"><span>📚</span> Library</button>
@@ -677,6 +679,9 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
      dock; tap the tab again (or double-tap the open panel) to send it back. -->
 <div class="side-dock" id="sideDock" role="group" aria-label="Quick tools">
   <div class="side-dock-tabs" id="sideDockTabs">
+ <button class="side-dock-tab" id="dockTodayTab" onclick="openToday()" title="Today: streak, reading plan, verse of the day" aria-label="Today">
+      <span class="side-dock-tab-icon">☀️</span><span class="side-dock-tab-label">Today</span>
+    </button>
     <button class="side-dock-tab" id="dockMusicTab" onclick="sideDockToggle('music')" title="Music player" aria-label="Music player">
       <span class="side-dock-tab-icon">🎵</span><span class="side-dock-tab-label">Music</span>
     </button>
@@ -712,13 +717,14 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <script src="js/auth.js?v=20260721delacct1" defer></script>
 
 <!-- ============ APP — main logic, calls loadChapter() at end ============ -->
-<script src="js/app.js?v=20261206ux3" defer></script>
+<script src="js/app.js?v=20261206ux4" defer></script>
 <script src="js/tour.js?v=20260729tourfix1" defer></script>
 <script src="js/chapter-context.js?v=20260918merge1" defer></script>
 <script src="js/floating-widgets.js?v=20260804dock1" defer></script>
 <script src="js/side-dock.js?v=20260819dockfix4" defer></script>
 <script src="js/audio-bible.js?v=20260825audiofixed2" defer></script>
-<script src="js/search.js?v=20261206ux3" defer></script>
+<script src="js/search.js?v=20261206ux4" defer></script>
+<script src="js/engage.js?v=20261206eng1" defer></script>
 <!-- Background-load every canonical book at idle so global search isn't
      limited to whatever chapter the user has navigated to. -->
 <script>
@@ -726,7 +732,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 // and search.js can call isBookLocked() without crashing.
 window.isBookLocked = function(slug) { return false; };
 </script>
-<script src="js/preload-bible.js?v=20261206ux3" defer></script>
+<script src="js/preload-bible.js?v=20261206ux4" defer></script>
 <!-- Background-load the Strong's Hebrew/Greek + BDB lexicons at idle — they're
      lookup data (5.2MB combined), not needed to render a verse; keeping them
      off the critical path lets the app become usable much sooner. -->

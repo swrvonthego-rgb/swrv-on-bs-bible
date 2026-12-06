@@ -45,3 +45,11 @@ CREATE TABLE IF NOT EXISTS reading_progress (
   UNIQUE(user_id, book)
 );
 CREATE INDEX IF NOT EXISTS idx_progress_user ON reading_progress(user_id);
+
+-- Whole reader state for cross-device sync (notes, highlights, bookmarks,
+-- reading plan, streak) as one JSON document per user.
+CREATE TABLE IF NOT EXISTS user_state (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  data TEXT NOT NULL DEFAULT '{}',
+  updated_at TEXT NOT NULL
+);

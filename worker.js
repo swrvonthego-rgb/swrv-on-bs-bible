@@ -420,6 +420,28 @@ export default {
     // Apple 5.1.1(v): users who can create an account must be able to delete it
     // in-app. Now that auth + data both live in our own D1 database, this is a
     // direct delete — no third-party admin API or service-role key needed.
+    // ============= SYNC (whole reader state, one row per user) =============
+    if (url.pathname === '/api/sync' && (request.method === 'GET' || request.method === 'POST')) {
+      const session = await requireSession(request);
+      if (!session) return json({ error: 'not signed in' }, 401);
+      if (!env.DB) return json({ error: 'database not configured yet' }, 501);
+      if (request.method === 'GET') {
+        const row = await env.DB.prepare('SELECT data, updated_at FROM user_state WHERE user_id = ?').bind(session.uid).first();
+        let data = null;
+        try { data = row ? JSON.parse(row.data) : null; } catch (e) {}
+        return json({ data, updated_at: row ? row.updated_at : null });
+      }
+      const raw = await request.text();
+      if (raw.length > 2000000) return json({ error: 'too large' }, 413);
+      let body;
+      try { body = JSON.parse(raw); } catch (e) { return json({ error: 'bad json' }, 400); }
+      if (!body || typeof body.data !== 'object' || body.data === null) return json({ error: 'missing data' }, 400);
+      const updated = new Date().toISOString();
+      await env.DB.prepare('INSERT INTO user_state (user_id, data, updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
+        .bind(session.uid, JSON.stringify(body.data), updated).run();
+      return json({ ok: true, updated_at: updated });
+    }
+
     if (url.pathname === '/api/delete-account' && request.method === 'POST') {
       const session = await requireSession(request);
       if (!session) return json({ error: 'not signed in' }, 401);
@@ -429,6 +451,7 @@ export default {
           env.DB.prepare('DELETE FROM notes WHERE user_id = ?').bind(session.uid),
           env.DB.prepare('DELETE FROM bookmarks WHERE user_id = ?').bind(session.uid),
           env.DB.prepare('DELETE FROM reading_progress WHERE user_id = ?').bind(session.uid),
+          env.DB.prepare('DELETE FROM user_state WHERE user_id = ?').bind(session.uid),
           env.DB.prepare('DELETE FROM users WHERE id = ?').bind(session.uid),
         ]);
         return json({ deleted: true });

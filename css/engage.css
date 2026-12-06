@@ -1,0 +1,47 @@
+/* Today panel (streak · verse of the day · reading plans), daily pill.
+   Uses the app's theme tokens so it follows every theme. */
+.today-panel{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-end;justify-content:center}
+.today-panel.show{display:flex}
+.today-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.today-card{position:relative;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg-1);color:var(--fg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+  padding:0 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+@media (min-width:700px){.today-panel{align-items:center}.today-card{border-radius:18px;border:1px solid var(--line)}}
+.today-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;background:var(--bg-1)}
+.today-head h2{margin:0;font-size:20px;color:var(--gold)}
+.today-x{border:none;background:transparent;color:var(--fg-dim);font-size:20px;min-width:44px;min-height:44px;cursor:pointer;border-radius:10px}
+.today-sec{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.today-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.today-streak{display:flex;gap:12px;align-items:center}
+.today-streak b{display:block;font-size:18px}
+.today-streak small,.today-sub,.today-hint{color:var(--fg-dim);font-size:13px}
+.today-flame{font-size:30px}
+.today-dots{display:flex;gap:6px;margin-top:12px}
+.today-dot{flex:1;text-align:center;font-size:11px;font-weight:700;padding:6px 0;border-radius:8px;border:1px solid var(--line);color:var(--fg-dim)}
+.today-dot.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.today-votd{margin:0 0 6px;font-size:18px;line-height:1.55;font-style:italic}
+.today-ref{font-weight:700;color:var(--gold);margin-bottom:10px}
+.today-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.today-btn{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:14px;cursor:pointer}
+.today-btn.ghost{background:transparent;color:var(--fg)}
+.today-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 12px}
+.today-bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.today-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.today-chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:14px;cursor:pointer}
+.today-chip.done{border-color:var(--gold);color:var(--gold)}
+.today-plan{display:block;width:100%;text-align:left;padding:12px 14px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.today-plan b{display:block;font-size:15px}
+.today-plan small{color:var(--fg-dim);font-size:13px}
+.today-plan:hover,.today-chip:hover{border-color:var(--gold)}
+.today-sync{font-size:13px;color:var(--fg-dim)}
+.today-link{border:none;background:none;padding:0;color:var(--gold);font-weight:700;text-decoration:underline;cursor:pointer;font-size:inherit}
+.today-panel button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.today-pill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translate(-50%,-12px);opacity:0;z-index:9400;
+  max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding:10px 16px;border-radius:999px;border:1px solid var(--gold);background:var(--bg-2);color:var(--fg);
+  font-weight:600;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;transition:opacity .3s,transform .3s}
+.today-pill.show{opacity:1;transform:translate(-50%,0)}
+
+/* Share chip sits with Study / bookmark / Note */
+.verse-share-chip{white-space:nowrap}
