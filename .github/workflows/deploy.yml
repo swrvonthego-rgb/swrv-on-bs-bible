@@ -42,6 +42,38 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: fa970c9a0eed2fcc60ca2d31773f6770
 
+      # Runs BEFORE the deploy: putting a secret right after a deploy can fail
+      # with "latest version isn't currently deployed" while Cloudflare is still
+      # rolling the new version out.
+      # Pushes API keys from GitHub repo secrets onto the Worker. Add each key
+      # once under Settings → Secrets and variables → Actions; any secret left
+      # unset is skipped so the deploy never fails on a missing key, and the
+      # matching feature just responds "not configured yet" until it's added.
+      - name: Sync Worker secrets
+        continue-on-error: true
+        run: |
+          if [ -n "$SESSION_SECRET" ]; then
+            echo "$SESSION_SECRET" | wrangler secret put SESSION_SECRET
+          else
+            echo "SESSION_SECRET not set in GitHub secrets - skipping (sign-in/sessions need it)"
+          fi
+          if [ -n "$GOOGLE_CLIENT_ID" ]; then
+            echo "$GOOGLE_CLIENT_ID" | wrangler secret put GOOGLE_CLIENT_ID
+          else
+            echo "GOOGLE_CLIENT_ID not set in GitHub secrets - skipping (Google sign-in needs it)"
+          fi
+          if [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "$GOOGLE_CLIENT_SECRET" | wrangler secret put GOOGLE_CLIENT_SECRET
+          else
+            echo "GOOGLE_CLIENT_SECRET not set in GitHub secrets - skipping (Google sign-in needs it)"
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: fa970c9a0eed2fcc60ca2d31773f6770
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+
       - name: Deploy to Cloudflare Workers
         run: wrangler deploy
         env:
@@ -102,31 +134,3 @@ jobs:
       - name: Audit dictionary-underline coverage
         continue-on-error: true
         run: node tools/audit-dictionary-coverage.mjs
-
-      # Pushes API keys from GitHub repo secrets onto the Worker. Add each key
-      # once under Settings → Secrets and variables → Actions; any secret left
-      # unset is skipped so the deploy never fails on a missing key, and the
-      # matching feature just responds "not configured yet" until it's added.
-      - name: Sync Worker secrets
-        run: |
-          if [ -n "$SESSION_SECRET" ]; then
-            echo "$SESSION_SECRET" | wrangler secret put SESSION_SECRET
-          else
-            echo "SESSION_SECRET not set in GitHub secrets - skipping (sign-in/sessions need it)"
-          fi
-          if [ -n "$GOOGLE_CLIENT_ID" ]; then
-            echo "$GOOGLE_CLIENT_ID" | wrangler secret put GOOGLE_CLIENT_ID
-          else
-            echo "GOOGLE_CLIENT_ID not set in GitHub secrets - skipping (Google sign-in needs it)"
-          fi
-          if [ -n "$GOOGLE_CLIENT_SECRET" ]; then
-            echo "$GOOGLE_CLIENT_SECRET" | wrangler secret put GOOGLE_CLIENT_SECRET
-          else
-            echo "GOOGLE_CLIENT_SECRET not set in GitHub secrets - skipping (Google sign-in needs it)"
-          fi
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: fa970c9a0eed2fcc60ca2d31773f6770
-          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
