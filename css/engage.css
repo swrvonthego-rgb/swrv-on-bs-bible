@@ -45,3 +45,16 @@
 
 /* Share chip sits with Study / bookmark / Note */
 .verse-share-chip{white-space:nowrap}
+
+/* Theme picker (reuses the Today sheet frame) */
+.theme-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px;margin-top:8px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.theme-opt.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.theme-prev{flex:0 0 96px;height:68px;border-radius:10px;border:1px solid;padding:7px 8px;display:flex;flex-direction:column;gap:3px;overflow:hidden;font-family:Georgia,serif}
+.theme-prev-h{font-size:10px;font-weight:700;letter-spacing:.04em}
+.theme-prev-t{font-size:10px;line-height:1.25}
+.theme-prev-bar{margin-top:auto;height:5px;border-radius:9px;overflow:hidden}
+.theme-prev-bar i{display:block;width:55%;height:100%}
+.theme-meta{flex:1;min-width:0}
+.theme-meta b{display:block;font-size:15px}
+.theme-meta small{display:block;color:var(--fg-dim);font-size:12.5px;line-height:1.35;margin-top:2px}
+.theme-check{flex:0 0 24px;font-size:18px;font-weight:800;color:var(--gold);text-align:center}

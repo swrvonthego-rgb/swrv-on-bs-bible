@@ -626,7 +626,7 @@ const THEMES=['vintage','luxe','cyberpunk','earth','sonic'];
 let themeIdx=0;
 function cycleTheme(){themeIdx=(themeIdx+1)%THEMES.length;document.body.dataset.theme=THEMES[themeIdx];localStorage.setItem('swrv_theme',THEMES[themeIdx])}
 const savedTheme=localStorage.getItem('swrv_theme');
-if(savedTheme){themeIdx=THEMES.indexOf(savedTheme);document.body.dataset.theme=savedTheme}
+if(savedTheme&&THEMES.indexOf(savedTheme)!==-1){themeIdx=THEMES.indexOf(savedTheme);document.body.dataset.theme=savedTheme} // 'auto' is resolved by js/theme.js
 
 let currentChapter=parseInt(localStorage.getItem('swrv_chapter'))||1;
 let currentVerse=parseInt(localStorage.getItem('swrv_verse'))||1;

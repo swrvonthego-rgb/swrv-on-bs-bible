@@ -55,7 +55,7 @@
       body: 'Enoch, Jubilees, Josephus, Tobit, Sirach and more — every companion text sourced, dated and labeled.' },
     { selector: '#dssToggleBtn', before: openMore, after: closeMore, title: 'Dead Sea Scrolls Notes',
       body: 'Turn on manuscript notes from the Dead Sea Scrolls, shown right beside the verses they touch. Off by default.'
-        + tip('Also in this menu: Change Theme, Layers, Strong\'s, Glossary and A Quick Word.') },
+        + tip('Also in this menu: Theme, Layers, Strong\'s, Glossary and A Quick Word.') },
     { selector: '#authHeaderBtn', title: 'Keep It Everywhere',
       body: 'Sign in with email or Google and your notes, highlights, bookmarks, plans and streak follow you to every device.' },
     { title: 'You\'re Ready',
