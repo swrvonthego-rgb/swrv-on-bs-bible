@@ -201,6 +201,40 @@
     setTimeout(function(){ pill.classList.remove('show'); setTimeout(function(){ pill.remove(); }, 400); }, 9000);
   }
 
+
+  // ------------------------------------------------------------------
+  // Cultural context, right at the verse it belongs to
+  // ------------------------------------------------------------------
+  function bookSlugFromName(name){
+    var n = String(name||'').replace(/\s+/g,'').toLowerCase();
+    if(n === 'psalm') n = 'psalms';
+    var b = idx().find(function(x){ return x.slug.toLowerCase() === n || String(x.display||'').replace(/\s+/g,'').toLowerCase() === n; });
+    return b ? b.slug : null;
+  }
+  function decorateCulture(){
+    var cards = window.CULTURAL_CARDS; if(!cards) return;
+    var slug = window.currentBook, ch = +window.currentChapter;
+    Object.keys(cards).forEach(function(key){
+      var m = String(key).match(/^(.+?)\s+(\d+)(?::(\d+))?/); if(!m) return;
+      if(bookSlugFromName(m[1]) !== slug) return;
+      var c1 = +m[2], v1 = m[3] ? +m[3] : 1;
+      var range = String(key).match(/^(.+?)\s+(\d+)-(\d+)$/);   // "Ruth 3-4" = chapters
+      var inCh = range ? (ch >= +range[2] && ch <= +range[3]) : (ch === c1);
+      if(!inCh) return;
+      if(range && ch !== c1) v1 = 1;
+      var verseEl = document.getElementById((slug + '_' + ch + '_' + v1).replace(/[^a-z0-9_]/gi,'_'));
+      if(!verseEl) verseEl = document.querySelector('.verse[id$="_' + ch + '_' + v1 + '"]');
+      if(!verseEl || verseEl.querySelector('.culture-pill[data-key="' + key.replace(/"/g,'') + '"]')) return;
+      var b = document.createElement('button');
+      b.className = 'verse-study-chip culture-pill'; b.setAttribute('data-key', key);
+      b.title = 'Cultural context: ' + (cards[key].title || key);
+      b.innerHTML = '🏺 ' + esc(cards[key].title || 'Cultural context');
+      b.onclick = function(){ if(window.showCulturalCard) window.showCulturalCard(key); };
+      var anchor = verseEl.querySelector('.verse-share-chip') || verseEl.querySelector('.verse-note-chip');
+      if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling); else verseEl.appendChild(b);
+    });
+  }
+
   // ------------------------------------------------------------------
   // Hook chapter loads: streak timer + plan auto-tick
   // ------------------------------------------------------------------
@@ -209,6 +243,11 @@
     var slug = window.currentBook, c = +window.currentChapter;
     if(!slug || !c) return;
     markPlanChapter(slug, c);
+    setTimeout(decorateCulture, 0); setTimeout(decorateCulture, 900);
+    [0, 900].forEach(function(t){ setTimeout(function(){ if(window.SWRV_wovenDecorate) window.SWRV_wovenDecorate(); }, t); });
+    // Prefetch this book's word-for-word interlinear once the reader settles in.
+    var conn = navigator.connection || {};
+    if(!conn.saveData && window.SWRV_loadInterlinear) setTimeout(function(){ if(window.currentBook === slug) window.SWRV_loadInterlinear(slug); }, 3000);
     clearTimeout(readTimer);
     readTimer = setTimeout(function(){
       if(window.currentBook === slug && +window.currentChapter === c && document.visibilityState === 'visible') markReadToday();

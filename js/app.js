@@ -5433,6 +5433,16 @@ function _renderBookOverview(book){
   }
 
   function openStudySheet(verseRef, opts){
+    // Make sure this book's word-for-word interlinear is loaded; re-render once it arrives.
+    try{
+      const loc = window.SWRV_ilSlugFromRef && window.SWRV_ilSlugFromRef(typeof verseRef==='string'?verseRef:(verseRef&&verseRef.ref));
+      if(loc && !(window.SWRV_IL && window.SWRV_IL[loc.slug])) window.SWRV_loadInterlinear(loc.slug, function(){
+        const st = window._studySheetState, sheet = document.getElementById('studySheet');
+        if(st && sheet && sheet.classList.contains('open') && typeof window.switchStudyTab==='function'){
+          const t = document.querySelector('.study-tab.active'); window.switchStudyTab(t ? t.getAttribute('data-tab') : 'define');
+        }
+      });
+    }catch(e){}
     opts = opts || {};
     const parsed = parseRef(verseRef);
     if(!parsed) return;
@@ -5763,7 +5773,8 @@ function _renderBookOverview(book){
     // Hebrew OpenScriptures style: HNcmsa, Vqp3ms, etc.
     const HEB_POS={'N':'Noun','V':'Verb','A':'Adjective','D':'Adverb','P':'Preposition','C':'Conjunction','T':'Particle','R':'Pronoun','S':'Suffix','M':'Numerical'};
     const HEB_STEM={q:'Qal',n:'Niphal',p:'Piel',u:'Pual',h:'Hiphil',H:'Hophal',t:'Hithpael',o:'Polel',r:'Polal',m:'Poel',k:'Poal',z:'Pilpel',K:'Palpal',f:'Pealal',b:'Hishtaphel',N:'Nithpael'};
-    const HEB_ASPECT={p:'Perfect',q:'Imperfect',v:'Imperative',i:'Infinitive construct',a:'Infinitive absolute',r:'Active participle',s:'Passive participle'};
+    // OpenScriptures Hebrew Bible conjugation codes
+    const HEB_ASPECT={p:'Perfect',q:'Sequential perfect',i:'Imperfect',w:'Sequential imperfect (narrative past)',h:'Cohortative',j:'Jussive',v:'Imperative',r:'Active participle',s:'Passive participle',a:'Infinitive absolute',c:'Infinitive construct'};
     const HEB_PERSON={'1':'1st','2':'2nd','3':'3rd'};
     const HEB_NUM={s:'Sing',p:'Plur',d:'Dual'};
     const HEB_GEN={m:'Masc',f:'Fem',c:'Common'};
@@ -5895,6 +5906,59 @@ function _renderBookOverview(book){
     }
     return null;
   }
+  // ─── Word-for-word interlinear (STEPBible TAHOT/TAGNT, CC BY 4.0) ───────
+  // data/interlinear/<Book>.js gives, for every verse, each Hebrew/Aramaic/
+  // Greek word with how it is translated *in that verse*, its Strong's number
+  // and grammar. Loaded per book on demand.
+  const _IL_LOADING = {};
+  function _ilSlugFromRef(ref){
+    const m = String(ref||'').match(/^(.+?)\s+(\d+):(\d+)/); if(!m) return null;
+    const name = m[1].replace(/\s+/g,'').toLowerCase();
+    const b = (window.BIBLE_INDEX||[]).find(function(x){ return x.slug.toLowerCase()===name || String(x.display||'').replace(/\s+/g,'').toLowerCase()===name; });
+    return b ? { slug:b.slug, key:m[2]+':'+m[3] } : null;
+  }
+  function _ilLoad(slug, cb){
+    if(!slug) return;
+    if(window.SWRV_IL && window.SWRV_IL[slug]){ if(cb) cb(); return; }
+    if(_IL_LOADING[slug]){ if(cb) _IL_LOADING[slug].push(cb); return; }
+    _IL_LOADING[slug] = cb ? [cb] : [];
+    const sc = document.createElement('script');
+    sc.src = 'data/interlinear/' + slug + '.js?v=20261207il1'; sc.async = true;
+    sc.onload = function(){ const q = _IL_LOADING[slug] || []; _IL_LOADING[slug] = null; q.forEach(function(f){ try{ f(); }catch(e){} }); };
+    sc.onerror = function(){ _IL_LOADING[slug] = null; };
+    document.head.appendChild(sc);
+  }
+  window.SWRV_loadInterlinear = _ilLoad;
+  window.SWRV_ilSlugFromRef = _ilSlugFromRef;
+  const _IL_STOP = Object.assign(Object.create(null), {the:1,a:1,an:1,of:1,to:1,and:1,in:1,is:1,be:1,it:1,that:1,for:1,on:1,with:1,as:1,by:1,at:1,from:1});
+  const _IL_IRREG = {men:'man',women:'woman',children:'child',made:'make',saw:'see',seen:'see',said:'say',came:'come',went:'go',gone:'go',gave:'give',given:'give',took:'take',taken:'take',brought:'bring',israelites:'israel',spoke:'speak',spake:'speak',spoken:'speak',knew:'know',known:'know',found:'find',told:'tell',sat:'sit',stood:'stand',ate:'eat',eaten:'eat',began:'begin',built:'build',born:'bear',bore:'bear',slew:'slay',slain:'slay',fled:'flee',heard:'hear',kept:'keep',left:'leave',led:'lead',held:'hold',fell:'fall',fallen:'fall',rose:'rise',risen:'rise',wrote:'write',written:'write',chose:'choose',chosen:'choose',lay:'lie',smote:'smite',smitten:'smite',sent:'send',sought:'seek',taught:'teach',thought:'think',drew:'draw',drank:'drink',fought:'fight',feet:'foot',oxen:'ox',lives:'life',wives:'wife',dwelt:'dwell',lived:'live',living:'live',gods:'god',ones:'one'};
+  function _ilStem(w){ if(Object.prototype.hasOwnProperty.call(_IL_IRREG, w)) w = _IL_IRREG[w]; return w.replace(/(ings?|edly|eth|est|ness|ed|es|s|ly)$/,'') || w; }
+  function _ilKjvHas(sId, ew, st){
+    const lex = _strongsLookup(sId); if(!lex) return false;
+    const toks = String((lex.kjv_def||'')+' '+(lex.def||lex.strongs_def||'')).toLowerCase().split(/[^a-z'\-]+/).filter(Boolean);
+    return toks.indexOf(ew)!==-1 || toks.some(function(t){ return t.length>2 && _ilStem(t)===st; });
+  }
+  function _ilMatch(v, englishWord){
+    if(!v || !v.ref) return null;
+    const loc = _ilSlugFromRef(v.ref); if(!loc) return null;
+    const book = window.SWRV_IL && window.SWRV_IL[loc.slug]; if(!book) return null;
+    const words = book[loc.key]; if(!words) return null;
+    const ew = String(englishWord||'').toLowerCase().replace(/[^a-z'\-]/g,''); if(!ew) return null;
+    const st = _ilStem(ew);
+    let best = null, bestScore = 0;
+    words.forEach(function(w){
+      const toks = String(w[2]||'').toLowerCase().replace(/<[^>]*>|\[[^\]]*\]/g,' ').split(/[^a-z'\-]+/).filter(Boolean);
+      const gl = String(w[6]||'').toLowerCase().split(/[^a-z'\-]+/).filter(Boolean);
+      let sc = 0;
+      if(toks.indexOf(ew) !== -1) sc = 3;
+      else if(toks.some(function(t){ return t.length>2 && _ilStem(t)===st; })) sc = 2;
+      else if(!_IL_STOP[ew] && (gl.indexOf(ew)!==-1 || gl.some(function(t){ return t.length>2 && _ilStem(t)===st; }))) sc = 1.5;
+      else if(!_IL_STOP[ew] && w[3] && !/^H9\d{3}/.test(w[3]) && _ilKjvHas(w[3], ew, st)) sc = 1;   // KJV/Strong's wording
+      if(sc > bestScore){ best = w; bestScore = sc; }
+    });
+    return best;
+  }
+
   function resolveContextualWordSense(v, englishWord){
     const ew = String(englishWord||'').toLowerCase().replace(/[.,;:!?]$/,'');
     const result = {
@@ -5907,6 +5971,18 @@ function _renderBookOverview(book){
       verseSnippet: (v.synthesized || v.text || '').slice(0,180),
       reason: ''
     };
+    // Exact word-for-word alignment wins over the gloss-guessing below.
+    const _il = _ilMatch(v, ew);
+    if(_il){
+      const lex = _strongsLookup(_il[3]) || {};
+      const langName = _il[7]==='G' ? 'Greek' : (_il[7]==='A' ? 'Aramaic' : 'Hebrew');
+      result.confidence = 'directly-tagged';
+      result.exactTag = { w:_il[0], sId:_il[3], m:_il[4] };
+      result.exactLex = Object.assign({}, lex, { lemma: lex.lemma || _il[5], lang: langName, xlit: lex.xlit || _il[1] });
+      result.il = { original:_il[0], translit:_il[1], renderedAs:_il[2], strongs:_il[3], morph:_il[4], lemma:_il[5], gloss:_il[6], lang:langName };
+      result.reason = 'Word-for-word alignment: in this verse "'+ew+'" translates '+langName+' '+_il[0]+' ('+_il[1]+').';
+      return result;
+    }
     const tags = Array.isArray(v.strongsTags) ? v.strongsTags : [];
     if(!tags.length){
       result.reason = 'This verse isn\'t linked to a specific original Hebrew or Greek word in our data — see the definition below.';
@@ -6101,6 +6177,7 @@ function _renderBookOverview(book){
     if((sense.confidence==='directly-tagged'||sense.confidence==='multiple-candidates'||sense.confidence==='inferred-from-family')){
       confidence = (passageWordNote && passageWordNote.sense) ? 'high' : 'medium';
     }
+    if(sense.il) confidence = 'high';
 
     return {
       exactWordUsedHere: {
@@ -6413,6 +6490,7 @@ function _renderBookOverview(book){
     // Honest confidence ladder: high requires both curated and tagged.
     let confidence = 'low';
     if(hasCurated && hasOriginal) confidence = 'high';
+    else if(hasOriginal && inner.sense && inner.sense.il) confidence = 'high';   // exact word-for-word alignment
     else if(hasCurated || hasOriginal) confidence = 'medium';
 
     const auditStatus = _normalizeAuditStatus({}, hasOriginal, hasCurated);
@@ -6518,6 +6596,11 @@ function _renderBookOverview(book){
         html += '<div class="used-row"><b>'+_escape(x.language||'')+':</b> '+_escape(x.original)+'</div>';
         if(x.transliteration) html += '<div class="used-row"><b>Transliteration:</b> '+_escape(x.transliteration)+'</div>';
         html += '<div class="used-row"><b>Strong\'s:</b> <button class="lex-pill" onclick="showStrongs(\''+_escape(x.strongs)+'\')">'+_escape(x.strongs)+'</button></div>';
+        const _il = card.sense && card.sense.il;
+        if(_il){
+          html += '<div class="used-row"><b>In this verse:</b> <span style="font-size:1.15em">'+_escape(_il.original)+'</span> <i>'+_escape(_il.translit)+'</i> — translated “'+_escape(_il.renderedAs)+'”</div>';
+          if(_il.lemma) html += '<div class="used-row"><b>Dictionary form:</b> '+_escape(_il.lemma)+(_il.gloss?' — '+_escape(_il.gloss):'')+'</div>';
+        }
         const _morphDecoded = _decodeMorph(x.morphology);
         if(_morphDecoded){
           html += '<div class="used-row"><b>Morphology:</b> <span style="font-family:monospace;font-size:11px;color:var(--fg-dim);">'+_escape(x.morphology)+'</span> <span style="color:var(--fg-mute);font-size:12px;">→ '+_escape(_morphDecoded)+'</span></div>';
@@ -6530,7 +6613,7 @@ function _renderBookOverview(book){
         html += '<div class="used-row" style="font-size:12px;">Strong\'s: '+_escape(x.strongs)+(_morphFallback?' · Morphology: '+_escape(_morphFallback):'')+'</div>';
         if(card.sense && card.sense.reason) html += '<div class="used-row" style="font-size:12px;">'+_escape(card.sense.reason)+'</div>';
       }
-      html += '<div class="used-row used-confidence"><b>Bible version:</b> '+_escape(card.bibleVersion||'KJV')+' · <b>Confidence:</b> '+_escape(card.confidence)+' · <b>Audit:</b> '+_escape(card.auditStatus)+'</div>';
+      html += '<div class="used-row used-confidence"><b>Bible version:</b> '+_escape(card.bibleVersion||'KJV')+' · <b>Confidence:</b> '+_escape(card.confidence)+' · <b>Audit:</b> '+_escape((card.sense&&card.sense.il)?'word-for-word aligned (STEPBible, CC BY)':card.auditStatus)+'</div>';
       html += '<div class="used-row used-snippet"><b>Exact phrase here:</b> <i>'+_escape(x.phrase)+'</i></div>';
       html += '</div>';
 
