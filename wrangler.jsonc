@@ -2,6 +2,12 @@
   "name": "swrv-on-bs-bible",
   "main": "worker.js",
   "compatibility_date": "2026-05-17",
+  // Public address for the Bible. Cloudflare creates the DNS record and the
+  // HTTPS certificate on deploy (swrvonthego.pro is a zone on this account).
+  // The workers.dev address keeps working too.
+  "routes": [
+    { "pattern": "bible.swrvonthego.pro", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
