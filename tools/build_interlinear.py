@@ -24,7 +24,7 @@ SLUGS = ("Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samue
          "2Thessalonians 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation").split()
 CODE2SLUG = dict(zip(STEP_CODES, SLUGS))
 
-REF = re.compile(r'^([1-3]?[A-Za-z]{2,3})\.(\d+)\.(\d+)(?:\([^)]*\))?#\d+')
+REF = re.compile(r'^([1-3]?[A-Za-z]{2,3})\.(\d+)\.(\d+)(?:[([][^)\]]*[)\]])?#\d+')
 
 def norm_strong(s):
     m = re.match(r'([HG])0*(\d+)([A-Za-z]?)', s or '')

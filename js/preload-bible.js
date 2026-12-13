@@ -22,7 +22,7 @@
   function loadOne(slug, done){
     if(window.BIBLE && window.BIBLE[slug]){ done(); return; }
     var s = document.createElement('script');
-    s.src = 'data/bible/' + slug + '.js';
+    s.src = 'data/bible/' + slug + '.js' + (window.BIBLE_BOOK_DATA_VERSION ? '?v=' + window.BIBLE_BOOK_DATA_VERSION : '');   // same URL as app.js so the cache is shared and never stale
     s.async = true;
     s.onload = function(){ loaded++; window.SWRV_PRELOAD_STATUS.loaded = loaded; done(); };
     s.onerror = function(){ console.warn('[preload] missing data/bible/' + slug + '.js'); window.SWRV_PRELOAD_STATUS.loaded = loaded; done(); };

@@ -780,7 +780,7 @@ function goToVerse(n){
 // be silently invisible forever to anyone whose browser had ever loaded
 // that specific book before. Bump BIBLE_BOOK_DATA_VERSION whenever any
 // data/bible/*.js file changes.
-var BIBLE_BOOK_DATA_VERSION = '20260812evilone1';
+var BIBLE_BOOK_DATA_VERSION = '20261213audit1'; window.BIBLE_BOOK_DATA_VERSION = BIBLE_BOOK_DATA_VERSION;
 function _loadBookScript(slug, cb){
   if(_bookScriptLoaded[slug]||(window.BIBLE&&window.BIBLE[slug])){cb();return;}
   const s=document.createElement('script');
@@ -5923,7 +5923,7 @@ function _renderBookOverview(book){
     if(_IL_LOADING[slug]){ if(cb) _IL_LOADING[slug].push(cb); return; }
     _IL_LOADING[slug] = cb ? [cb] : [];
     const sc = document.createElement('script');
-    sc.src = 'data/interlinear/' + slug + '.js?v=20261207il1'; sc.async = true;
+    sc.src = 'data/interlinear/' + slug + '.js?v=20261213il2'; sc.async = true;
     sc.onload = function(){ const q = _IL_LOADING[slug] || []; _IL_LOADING[slug] = null; q.forEach(function(f){ try{ f(); }catch(e){} }); };
     sc.onerror = function(){ _IL_LOADING[slug] = null; };
     document.head.appendChild(sc);
