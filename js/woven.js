@@ -20,7 +20,14 @@
   var WOVEN = [
     { at:'Genesis 1:1', before:true, kind:'prologue', title:'Before the Beginning',
       why:'Genesis 1 opens with creation, but other passages lift the curtain on what came before: the Word with God (John 1:1-3), Wisdom beside him (Proverbs 8:22-31), angels singing as the earth\'s foundations were laid (Job 38:4-7), and a plan of redemption "before the foundation of the world" (Ephesians 1:4; Revelation 13:8).',
-      refs:['John 1:1','Proverbs 8:22','Job 38:4','Psalm 90:2','Ephesians 1:4','Revelation 13:8'], modal:'prehistory' },
+      refs:['John 1:1','Proverbs 8:22','Job 38:4','Psalm 90:2','Ephesians 1:4','Revelation 13:8'], modal:'prehistory',
+      passages:[['John',1,1,3],['Proverbs',8,22,31],['Job',38,4,7],['Psalms',90,2,2],['Ephesians',1,4,4],['Revelation',13,8,8]] },
+    { at:'Genesis 1:1', before:true, kind:'enoch', title:'1 Enoch 48:1–7 — named before the sun and stars were made',
+      why:'The Book of Enoch\'s "Parables" also look back before creation: the Son of Man was named before the Lord of Spirits "before the sun and the signs were created, before the stars of the heaven were made," chosen and hidden "before the creation of the world." Compare John 1:1-3 and John 17:5, where Jesus speaks of the glory he had "before the world existed."',
+      src:{ g:'ENOCH', file:'data/enoch.js', path:['Parables','2'], from:21, to:27 }, label:'1 Enoch 48:1–7', numOffset:-20, numPrefix:'48:' },
+    { at:'Genesis 5:21', kind:'jubilees', title:'Jubilees 4:16–25 — Enoch the first scribe',
+      why:'Yes — Jubilees knows and expands the Enoch tradition. Here it says Enoch was the first person to learn writing, recorded the signs of heaven and the calendar, saw visions of all history, testified against the Watchers, and was taken to Eden where he writes down the judgment of the world.',
+      src:{ g:'JUBILEES', file:'data/jubilees.js', path:['4'], from:16, to:25 }, label:'Jubilees 4:16–25', numPrefix:'4:' },
     { at:'Genesis 5:24', kind:'enoch', title:'1 Enoch 1 — the book that carries Enoch\'s name',
       why:'Genesis gives Enoch three sentences: he "walked with God, and he was not, for God took him." The Book of Enoch opens with his vision of judgment — and verse 9 is the passage Jude quotes word-for-word (Jude 14-15).',
       src:{ g:'ENOCH', file:'data/enoch.js', path:['Watchers','1'] }, label:'1 Enoch 1:1-9' },
@@ -75,7 +82,7 @@
 
   // ---- Book of Jubilees, chapter by chapter, beside the story it retells ----
   [
-    ['Genesis 1:1',[2],'creation in six days and the first Sabbath'], ['Genesis 2:4',[3],'Eden, the fall, and leaving the garden'],
+    ['Genesis 1:1',[2],'creation in six days, the angels, and the first Sabbath', 'Jubilees retells creation day by day and adds what Genesis leaves unsaid: on the very first day God created the angels — the angels of the presence, of sanctification, of fire, wind, clouds and seasons (2:2) — and he gives the Sabbath to Israel as the sign the angels already keep (2:17-21).'], ['Genesis 2:4',[3],'Eden, the fall, and leaving the garden'],
     ['Genesis 4:1',[4],'Cain and Abel, Seth, and Enoch the scribe'], ['Genesis 6:1',[5],'the Watchers, the giants, and the Flood decreed'],
     ['Genesis 8:15',[6],'the covenant with Noah and the calendar'], ['Genesis 9:20',[7],'Noah\'s vineyard and his last words'],
     ['Genesis 10:1',[8,9],'the nations and Noah dividing the earth'], ['Genesis 11:1',[10],'Babel, and Noah\'s prayer against evil spirits'],
@@ -96,7 +103,7 @@
   ].forEach(function(d){
     var nums = d[1], label = 'Jubilees ' + (nums.length > 1 ? nums[0] + '–' + nums[nums.length-1] : nums[0]);
     WOVEN.push({ at:d[0], before:true, kind:'jubilees', title:label + ' — ' + d[2],
-      why:'Jubilees ("the Little Genesis") retells this part of the story, adding dates, angelic narration and details the Bible leaves out. Read it here alongside the chapter.',
+      why: d[3] || 'Jubilees ("the Little Genesis") retells this part of the story, adding dates, angelic narration and details the Bible leaves out. Read it here alongside the chapter.',
       src:{ g:'JUBILEES', file:'data/jubilees.js', chapters:nums }, label:label });
   });
 
@@ -124,12 +131,36 @@
       if(!node || typeof node !== 'object') return cb('');
       var keys = Object.keys(node).map(Number).filter(function(n){ return !isNaN(n); }).sort(function(a,b){ return a-b; });
       if(src.from) keys = keys.filter(function(n){ return n >= src.from && n <= (src.to||n); });
-      cb(keys.map(function(n){ return '<sup>'+n+'</sup> '+esc(node[n]); }).join(' '));
+      cb(keys.map(function(n){ return '<sup>'+(src.numPrefix||'')+(n+(src.numOffset||0))+'</sup> '+esc(node[n]); }).join(' '));
     }
     if(window[src.g]) read(); else loadScript(src.file, read);
   }
 
+  // Load Bible passages ([book, chapter, fromVerse, toVerse]) and show the verse text.
+  function loadPassages(list, cb){
+    var out = new Array(list.length), left = list.length;
+    list.forEach(function(p, i){
+      function read(){
+        var bk = (window.BIBLE && window.BIBLE[p[0]]) || (p[0]==='Genesis' && window.GENESIS);
+        var ch = bk && bk[p[1]] && bk[p[1]].verses, parts = [];
+        for(var v = p[2]; v <= p[3]; v++){
+          var x = ch && ch[v]; if(!x) continue;
+          parts.push('<sup>'+v+'</sup> '+esc((x.sources && x.sources.BSB && x.sources.BSB.text) || x.synthesized || x.text || ''));
+        }
+        var name = (window.BIBLE_INDEX||[]).find(function(b){ return b.slug===p[0]; });
+        var ref = (name ? name.display : p[0]) + ' ' + p[1] + ':' + p[2] + (p[3] > p[2] ? '–' + p[3] : '');
+        out[i] = '<p class="woven-passage"><button class="woven-ref" data-ref="'+esc((name?name.display:p[0])+' '+p[1]+':'+p[2])+'">'+esc(ref)+'</button> '+parts.join(' ')+'</p>';
+        if(--left === 0){ cb(out.join('')); }
+      }
+      if((window.BIBLE && window.BIBLE[p[0]]) || (p[0]==='Genesis' && window.GENESIS)) read();
+      else if(typeof window._loadBookScript === 'function') window._loadBookScript(p[0], read);
+      else read();
+    });
+  }
+
   function render(item){
+    if(item.src && item.numOffset != null){ item.src.numOffset = item.numOffset; item.src.numPrefix = item.numPrefix; }
+    if(item.src && item.numPrefix && item.numOffset == null){ item.src.numPrefix = item.numPrefix; }
     var box = document.createElement('div');
     box.className = 'woven woven-' + item.kind;
     var badge = { enoch:'📜 1 Enoch', prologue:'✨ Prologue', jubilees:'📜 Jubilees', dss:'📜 Dead Sea Scroll' }[item.kind] || '📜 Septuagint';
@@ -137,6 +168,7 @@
       '<button class="woven-head" aria-expanded="false"><span class="woven-badge">'+badge+'</span><span class="woven-title">'+esc(item.title)+'</span><span class="woven-caret" aria-hidden="true">▾</span></button>'
       + '<div class="woven-body" hidden><p class="woven-why">'+esc(item.why)+'</p>'
       + (item.refs ? '<p class="woven-refs">'+item.refs.map(function(r){ return '<button class="woven-ref" data-ref="'+esc(r)+'">'+esc(r)+'</button>'; }).join(' ')+'</p>' : '')
+      + (item.passages ? '<div class="woven-text woven-scripture"><div class="woven-label">From Scripture</div><div class="woven-passages">Loading…</div></div>' : '')
       + (item.src ? '<div class="woven-text"><div class="woven-label">'+esc(item.label||'')+'</div><div class="woven-verses">Loading…</div></div>' : '')
       + (item.modal ? '<button class="woven-open">Read “Before Genesis” in full →</button>' : '')
       + '<p class="woven-status">'+esc(STATUS[item.kind]||'')+'</p></div>';
@@ -146,9 +178,10 @@
       if(open) body.removeAttribute('hidden'); else body.setAttribute('hidden','');
       head.setAttribute('aria-expanded', open ? 'true' : 'false');
       box.classList.toggle('open', open);
+      if(open && item.passages && !box._pl){ box._pl = true; loadPassages(item.passages, function(html){ var pv = box.querySelector('.woven-passages'); if(pv) pv.innerHTML = html; }); }
       if(open && item.src && !loaded){ loaded = true; textOf(item.src, function(html){ var v = box.querySelector('.woven-verses'); if(v) v.innerHTML = html || 'This passage is available in the Library (More → Library).'; }); }
     };
-    box.querySelectorAll('.woven-ref').forEach(function(b){ b.onclick = function(){ if(window.navigateToRef) window.navigateToRef(b.getAttribute('data-ref')); }; });
+    box.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.woven-ref'); if(b && window.navigateToRef) window.navigateToRef(b.getAttribute('data-ref')); });
     var mo = box.querySelector('.woven-open'); if(mo) mo.onclick = function(){ if(window.showModal) window.showModal(item.modal); };
     return box;
   }
