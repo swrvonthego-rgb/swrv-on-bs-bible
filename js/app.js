@@ -4728,6 +4728,7 @@ function showModal(type){
   }else if(type==='about'){
     title.textContent='A Quick Word Before You Start';
     body.innerHTML =
+      '<p class="quickword-theme" style="margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--gold);background:var(--bg-2);border-radius:8px;font-size:17px;line-height:1.4;font-weight:700;color:var(--gold);">A specific God — Elohim\'s Rule, Realm, and Reign</p>'+
       '<p style="font-weight:700;color:var(--gold);font-size:15px;">Quick disclaimer.</p>'+
       '<p>This is a book about the covenant we have with Elohim. It is not a history book. If you\'re looking for history lessons, there are significant gaps and many things that were never recorded. You have to understand that as the Israelites were displaced and taken into slavery, their language changed and their customs and culture underwent significant transformation. This book was written by scribes and people dedicated to Elohim, and it was written to the culture of the ancient Near East. So much of the context was simply understood by those people—context that isn\'t automatic for us today.</p>'+
       '<p>To understand this Bible, you have to understand it\'s about a people in relationship with a God called Elohim. It records the highs, the mids, and the lows of that relationship, honestly—without cleaning it up. And through it all, one thing remains: He loves us all.</p>'+
