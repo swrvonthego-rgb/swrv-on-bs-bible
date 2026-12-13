@@ -37,9 +37,6 @@
     { at:'Genesis 6:5', kind:'enoch', title:'1 Enoch 9–10 — the archangels intercede; Azazel is bound',
       why:'Before Genesis 6:5 says God saw the wickedness of humanity, Enoch describes Michael, Gabriel, Raphael and Uriel bringing the earth\'s cry before God, and God ordering the rebels bound until judgment — the background to Leviticus 16\'s "goat for Azazel".',
       src:{ g:'ENOCH', file:'data/enoch.js', path:['Watchers','4'] }, label:'1 Enoch 9–10' },
-    { at:'2 Kings 17:6', kind:'lxx', title:'Tobit 1 — a faithful family in the Assyrian exile',
-      why:'Here the northern tribes are carried off to Assyria. The Book of Tobit is set among exactly these exiles, following a man of the tribe of Naphtali who keeps God\'s law far from home.',
-      src:{ g:'TOBIT', file:'data/apocrypha-tobit.js', path:['1'] }, label:'Tobit 1' },
     { at:'2 Chronicles 33:13', kind:'manasseh', title:'The Prayer of Manasseh',
       why:'Chronicles says Manasseh, Judah\'s worst king, humbled himself in captivity and prayed — and that his prayer is recorded elsewhere (33:18-19). This is the prayer tradition preserved under his name.',
       src:{ g:'MANASSEH', file:'data/apocrypha-manasseh.js', path:['1'] }, label:'Prayer of Manasseh' },
@@ -49,9 +46,6 @@
     { at:'Daniel 3:23', kind:'lxx', title:'The Prayer of Azariah & Song of the Three — inside the furnace',
       why:'This is not a guess at placement: in the Greek Septuagint these 68 verses stand exactly here, between Daniel 3:23 and 3:24 — the prayer and hymn the three young men sing while walking in the fire.',
       src:{ g:'AZARIAH', file:'data/apocrypha-azariah.js', path:['1'] }, label:'Daniel 3 (Greek additions)' },
-    { at:'Malachi 4:6', kind:'lxx', title:'Between the Testaments — 1 Maccabees 1',
-      why:'The Old Testament ends here; Matthew opens about 400 years later. 1 Maccabees tells what happened in between: Alexander the Great, the Greek kings, Antiochus IV desecrating the Temple, and the Jewish revolt — the world Jesus is born into.',
-      src:{ g:'MACCABEES1', file:'data/apocrypha-1maccabees.js', path:['1'] }, label:'1 Maccabees 1' },
     { at:'John 10:22', kind:'lxx', title:'The Feast of Dedication = Hanukkah (1 Maccabees 4)',
       why:'Jesus walks in the Temple at "the Feast of Dedication". That feast began when Judas Maccabeus cleansed and rededicated the Temple in 164 BC — told in 1 Maccabees 4:36-59.',
       src:{ g:'MACCABEES1', file:'data/apocrypha-1maccabees.js', path:['4'], from:36, to:59 }, label:'1 Maccabees 4:36-59' },
@@ -107,6 +101,65 @@
       src:{ g:'JUBILEES', file:'data/jubilees.js', chapters:nums }, label:label });
   });
 
+
+  // ---- Whole books: every chapter readable in place ----------------------
+  // Placed where Catholic/Orthodox Bibles (following the Septuagint) put them,
+  // or where the book's own story is set. Chapter buttons load each chapter.
+  [
+    { at:'2 Kings 17:6', kind:'lxx', g:'TOBIT', file:'data/apocrypha-tobit.js', name:'Tobit', title:'The Book of Tobit — a family in the Assyrian exile (14 chapters)',
+      why:'Here the northern tribes are carried off to Assyria. Tobit is set among exactly these exiles: a man of Naphtali who keeps God\'s law far from home, his son Tobias, and the angel Raphael who travels with him in disguise.' },
+    { at:'Esther 1:1', before:true, kind:'lxx', g:'JUDITH', file:'data/apocrypha-judith.js', name:'Judith', title:'The Book of Judith — a widow saves her people (16 chapters)',
+      why:'In Catholic and Orthodox Bibles, Judith stands here between Tobit and Esther. It is a story of faith under siege: when an Assyrian army threatens a Judean town, a devout widow acts. Its historical details (e.g. "Nebuchadnezzar who reigned in Nineveh") are not meant as straight history; many scholars read it as an inspiring story.' },
+    { at:'Song of Solomon 8:14', kind:'lxx', g:'WISDOM', file:'data/apocrypha-wisdom.js', name:'Wisdom', title:'The Wisdom of Solomon (19 chapters)',
+      why:'In the Septuagint the wisdom books continue past the Song of Songs with Wisdom and Sirach. Written in Greek in Alexandria not long before Jesus, Wisdom speaks of the immortal soul, the righteous sufferer, and Wisdom as "a reflection of eternal light" — language the New Testament echoes.' },
+    { at:'Song of Solomon 8:14', kind:'lxx', g:'SIRACH', file:'data/apocrypha-sirach.js', name:'Sirach', partZero:'Prologue', title:'Sirach (Ecclesiasticus) — the wisdom of Jesus ben Sira (51 chapters)',
+      why:'A Jerusalem teacher\'s collection of proverbs and instruction from about 180 BC, translated into Greek by his grandson (see the Prologue). Hebrew copies were found at Masada and in the Cairo Geniza. Chapters 44–50 ("Let us now praise famous men") are a hall of faith much like Hebrews 11.' },
+    { at:'Lamentations 5:22', kind:'lxx', g:'BARUCH', file:'data/apocrypha-baruch.js', name:'Baruch', title:'The Book of Baruch and the Letter of Jeremiah (6 chapters)',
+      why:'In Catholic and Orthodox Bibles Baruch follows Jeremiah and Lamentations. It is attributed to Jeremiah\'s secretary in Babylon: a confession of the exiles, a poem on Wisdom as God\'s Law, and comfort for Jerusalem. Chapter 6 is the "Letter of Jeremiah" mocking idols.' },
+    { at:'Malachi 4:6', kind:'lxx', g:'MACCABEES1', file:'data/apocrypha-1maccabees.js', name:'1 Maccabees', title:'1 Maccabees — between the Testaments (16 chapters)',
+      why:'The Old Testament ends here; Matthew opens about 400 years later. 1 Maccabees tells what happened between: Alexander the Great, Antiochus IV desecrating the Temple (the "abomination" Daniel foresaw), the Maccabean revolt, the rededication celebrated as Hanukkah, and Jewish independence.' },
+    { at:'Malachi 4:6', kind:'lxx', g:'MACCABEES2', file:'data/apocrypha-2maccabees.js', name:'2 Maccabees', title:'2 Maccabees — faith under persecution (15 chapters)',
+      why:'A second, more theological account of the same years, focused on the Temple and on martyrs who died rather than break God\'s law — with some of the clearest pre-Christian Jewish hope in bodily resurrection (chapter 7).' },
+    { at:'Genesis 5:24', kind:'enoch', g:'ENOCH', file:'data/enoch.js', base:['Watchers'], name:'1 Enoch — Book of the Watchers', unit:'Part', title:'1 Enoch: The Book of the Watchers — read it all',
+      why:'The first section of 1 Enoch: Enoch\'s vision of judgment, the descent of the Watchers, his journeys through heaven and earth. Quoted in Jude and alluded to in 1–2 Peter.' },
+    { at:'Genesis 1:14', kind:'enoch', g:'ENOCH', file:'data/enoch.js', base:['Astronomy'], name:'1 Enoch — Astronomical Book', unit:'Part', title:'1 Enoch: The Astronomical Book — the lights, the calendar, the seasons',
+      why:'Genesis 1:14 makes the lights "for signs and for seasons, and for days and years." Enoch\'s Astronomical Book (chs. 72–82) describes the sun, moon and stars and a 364-day calendar — the same calendar used by Jubilees and the Qumran community.' },
+    { at:'Genesis 7:11', kind:'enoch', g:'ENOCH', file:'data/enoch.js', base:['Dreams'], name:'1 Enoch — Book of Dreams', unit:'Part', title:'1 Enoch: The Book of Dreams — the flood vision and the history of Israel',
+      why:'Enoch\'s dream visions (chs. 83–90) begin with a vision of the earth swallowed by the Flood, then retell the whole history of Israel as an allegory of animals (the "Animal Apocalypse") down to the Maccabees.' },
+    { at:'Daniel 7:14', kind:'enoch', g:'ENOCH', file:'data/enoch.js', base:['Parables'], name:'1 Enoch — Parables', unit:'Part', title:'1 Enoch: The Parables — the Son of Man on the throne of glory',
+      why:'Daniel sees "one like a son of man" coming with the clouds. The Parables of Enoch (chs. 37–71) develop that figure: the Elect One, named before creation, seated on the throne of glory to judge — the title Jesus used for himself most often.' },
+    { at:'Luke 6:26', kind:'enoch', g:'ENOCH', file:'data/enoch.js', base:['Epistle'], name:'1 Enoch — Epistle', unit:'Part', title:'1 Enoch: The Epistle of Enoch — woes to the rich and powerful',
+      why:'Jesus\' "Woe to you who are rich" (Luke 6:24-26) echoes a pattern found in the Epistle of Enoch (chs. 91–108): blessings on the righteous poor and repeated woes on oppressors who trust in wealth.' },
+    { at:'Isaiah 40:3', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Community Rule','sections'], name:'Community Rule', unit:'Column', title:'Community Rule (1QS) — "prepare the way in the wilderness"',
+      why:'The Qumran community quoted this very verse to explain why they withdrew to the desert to study the Law (1QS VIII). The Gospels apply the same verse to John the Baptist, who preached in that same wilderness.' },
+    { at:'Numbers 24:17', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Damascus Document','sections'], name:'Damascus Document', unit:'Column', title:'Damascus Document (CD) — the Star out of Jacob',
+      why:'Balaam\'s "star out of Jacob" was read at Qumran as a coming leader; the Damascus Document quotes it (CD VII). It also sets out the community\'s history and rules.' },
+    { at:'Daniel 12:1', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['War Scroll','sections'], name:'War Scroll', unit:'Column', title:'War Scroll (1QM) — Michael and the final battle',
+      why:'Daniel 12:1 promises Michael will arise in a time of trouble. The War Scroll draws on Daniel 11–12 to describe a final 40-year war of the Sons of Light against the Sons of Darkness, with Michael leading the angels.' },
+    { at:'Psalms 150:6', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Thanksgiving Hymns','sections'], name:'Thanksgiving Hymns', unit:'Column', title:'Thanksgiving Hymns (1QH) — psalms from Qumran',
+      why:'The Psalter ends here. At Qumran, new psalms kept being written: the Hodayot, hymns that begin "I thank you, O Lord," full of awe at God\'s grace to frail humans.' },
+    { at:'Deuteronomy 17:14', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Temple Scroll','sections'], name:'Temple Scroll', unit:'Column', title:'Temple Scroll (11QT) — the Law rewritten in God\'s own voice',
+      why:'Deuteronomy 17 gives the law of the king. The Temple Scroll, the longest Dead Sea Scroll, restates laws from Exodus–Deuteronomy as if spoken by God directly, and greatly expands this "law of the king" (cols. 56–59).' }
+  ].forEach(function(b){
+    WOVEN.push({ at:b.at, before:b.before, kind:b.kind, title:b.title, why:b.why,
+      book:{ g:b.g, file:b.file, base:b.base || [], name:b.name, unit:b.unit || 'Chapter', partZero:b.partZero } });
+  });
+
+  // ---- Passages the Bible itself echoes, placed at the exact verse --------
+  [
+    ['Daniel 11:21','lxx','MACCABEES1','data/apocrypha-1maccabees.js',['1'],10,24,'1 Maccabees 1:10-24 — Antiochus Epiphanes, the "contemptible person"','Daniel 11:21 introduces a contemptible ruler who seizes the kingdom by intrigue. Historians identify him as Antiochus IV Epiphanes; 1 Maccabees records his rise and his plundering of the Temple.'],
+    ['Daniel 11:31','lxx','MACCABEES1','data/apocrypha-1maccabees.js',['1'],54,64,'1 Maccabees 1:54-64 — the "abomination of desolation" (167 BC)','Daniel foresees forces that "profane the sanctuary… and set up the abomination that makes desolate." 1 Maccabees uses the very phrase for the pagan altar Antiochus set up on the Temple altar in December 167 BC.'],
+    ['Matthew 24:15','lxx','MACCABEES1','data/apocrypha-1maccabees.js',['1'],54,59,'1 Maccabees 1:54-59 — the first "abomination of desolation"','Jesus points back to Daniel. Every Jew listening knew the first fulfillment: the altar to Zeus set up in the Temple in 167 BC, told here.'],
+    ['Matthew 27:43','lxx','WISDOM','data/apocrypha-wisdom.js',['2'],12,20,'Wisdom 2:12-20 — "if the righteous man is God\'s son, he will help him"','The mockers at the cross sound remarkably like the wicked in Wisdom 2, who test the righteous man who calls himself a child of God: "let us see if his words are true."'],
+    ['Hebrews 1:3','lxx','WISDOM','data/apocrypha-wisdom.js',['7'],22,30,'Wisdom 7:22-30 — Wisdom, "a reflection of eternal light"','Hebrews calls the Son "the radiance of God\'s glory and the exact imprint of his nature." Wisdom 7:26 uses the same rare Greek word (apaugasma, radiance) for Wisdom.'],
+    ['John 1:14','lxx','SIRACH','data/apocrypha-sirach.js',['24'],1,12,'Sirach 24:1-12 — Wisdom pitches her tent in Israel','John says the Word "tabernacled" (pitched his tent) among us. Sirach 24 pictures Wisdom, who came from the mouth of the Most High, being told by the Creator to pitch her tent in Jacob.'],
+    ['Hebrews 11:1','lxx','SIRACH','data/apocrypha-sirach.js',['44'],1,15,'Sirach 44:1-15 — "Let us now praise famous men"','Hebrews 11 lists the heroes of faith. Sirach 44–50 had already done something similar: a roll call of Israel\'s faithful from Enoch to the high priest Simon.'],
+    ['Matthew 7:12','lxx','TOBIT','data/apocrypha-tobit.js',['4'],14,19,'Tobit 4:14-19 — "What you hate, do not do to anyone"','Tobit gives the rule in its negative form; Jesus states it positively — "do to others what you would have them do to you" — and calls it the Law and the Prophets.'],
+    ['Deuteronomy 30:12','lxx','BARUCH','data/apocrypha-baruch.js',['3'],29,37,'Baruch 3:29-37 — "Who has gone up into heaven and taken her?"','Baruch takes Moses\' words here and applies them to Wisdom given as the Law. Paul takes the same verse and applies it to Christ (Romans 10:6-8).']
+  ].forEach(function(d){
+    WOVEN.push({ at:d[0], kind:d[1], title:d[7], why:d[8], src:{ g:d[2], file:d[3], path:d[4], from:d[5], to:d[6] }, label:d[7].split(' — ')[0] });
+  });
+
   function slugOf(name){
     name = String(name||'').replace(/\s+/g,'').toLowerCase(); if(name==='psalm') name='psalms';
     var b = (window.BIBLE_INDEX||[]).find(function(x){ return x.slug.toLowerCase()===name || String(x.display||'').replace(/\s+/g,'').toLowerCase()===name; });
@@ -158,18 +211,43 @@
     });
   }
 
+  // Whole-book reader: chapter buttons + "Next chapter" inside the card.
+  function openBook(box, bk){
+    function go(){
+      var node = window[bk.g]; (bk.base||[]).forEach(function(k){ node = node && node[k]; });
+      if(!node){ box.querySelector('.woven-verses').textContent = 'This book is available in the Library (More → Library).'; return; }
+      var parts = Object.keys(node).sort(function(a,b){ var x = parseFloat(a), y = parseFloat(b); return (isNaN(x)||isNaN(y)) ? 0 : x - y; });
+      var chips = box.querySelector('.woven-chips'), label = box.querySelector('.woven-label'), next = box.querySelector('.woven-next');
+      function nameOf(p){ return (p === '0' && bk.partZero) ? bk.partZero : p; }
+      chips.innerHTML = parts.map(function(p, i){ return '<button class="woven-chip" role="tab" data-i="'+i+'">'+esc(nameOf(p))+'</button>'; }).join('');
+      function show(i){
+        var p = parts[i];
+        chips.querySelectorAll('.woven-chip').forEach(function(c){ var on = +c.getAttribute('data-i') === i; c.classList.toggle('on', on); c.setAttribute('aria-selected', on ? 'true' : 'false'); });
+        label.textContent = bk.name + ' — ' + (p === '0' && bk.partZero ? bk.partZero : bk.unit + ' ' + p);
+        textOf({ g:bk.g, path:(bk.base||[]).concat(p) }, function(html){ box.querySelector('.woven-verses').innerHTML = html || '(No text for this part.)'; });
+        if(i < parts.length - 1){ next.hidden = false; next.textContent = 'Next: ' + bk.unit + ' ' + nameOf(parts[i+1]) + ' →'; next.onclick = function(){ show(i+1); label.scrollIntoView({behavior:'smooth', block:'start'}); }; }
+        else { next.hidden = true; }
+      }
+      chips.onclick = function(e){ var c = e.target.closest('.woven-chip'); if(c) show(+c.getAttribute('data-i')); };
+      show(0);
+    }
+    if(window[bk.g]) go(); else loadScript(bk.file, go);
+  }
+
   function render(item){
     if(item.src && item.numOffset != null){ item.src.numOffset = item.numOffset; item.src.numPrefix = item.numPrefix; }
     if(item.src && item.numPrefix && item.numOffset == null){ item.src.numPrefix = item.numPrefix; }
     var box = document.createElement('div');
     box.className = 'woven woven-' + item.kind;
     var badge = { enoch:'📜 1 Enoch', prologue:'✨ Prologue', jubilees:'📜 Jubilees', dss:'📜 Dead Sea Scroll' }[item.kind] || '📜 Septuagint';
+    if(item.book && item.kind === 'lxx') badge = '📚 Whole book';
     box.innerHTML =
       '<button class="woven-head" aria-expanded="false"><span class="woven-badge">'+badge+'</span><span class="woven-title">'+esc(item.title)+'</span><span class="woven-caret" aria-hidden="true">▾</span></button>'
       + '<div class="woven-body" hidden><p class="woven-why">'+esc(item.why)+'</p>'
       + (item.refs ? '<p class="woven-refs">'+item.refs.map(function(r){ return '<button class="woven-ref" data-ref="'+esc(r)+'">'+esc(r)+'</button>'; }).join(' ')+'</p>' : '')
       + (item.passages ? '<div class="woven-text woven-scripture"><div class="woven-label">From Scripture</div><div class="woven-passages">Loading…</div></div>' : '')
       + (item.src ? '<div class="woven-text"><div class="woven-label">'+esc(item.label||'')+'</div><div class="woven-verses">Loading…</div></div>' : '')
+      + (item.book ? '<div class="woven-text woven-book"><div class="woven-chips" role="tablist" aria-label="'+esc(item.book.unit)+'s"></div><div class="woven-label"></div><div class="woven-verses">Loading…</div><button class="woven-next" hidden></button></div>' : '')
       + (item.modal ? '<button class="woven-open">Read “Before Genesis” in full →</button>' : '')
       + '<p class="woven-status">'+esc(STATUS[item.kind]||'')+'</p></div>';
     var head = box.querySelector('.woven-head'), body = box.querySelector('.woven-body'), loaded = false;
@@ -179,6 +257,7 @@
       head.setAttribute('aria-expanded', open ? 'true' : 'false');
       box.classList.toggle('open', open);
       if(open && item.passages && !box._pl){ box._pl = true; loadPassages(item.passages, function(html){ var pv = box.querySelector('.woven-passages'); if(pv) pv.innerHTML = html; }); }
+      if(open && item.book && !box._bk){ box._bk = true; openBook(box, item.book); }
       if(open && item.src && !loaded){ loaded = true; textOf(item.src, function(html){ var v = box.querySelector('.woven-verses'); if(v) v.innerHTML = html || 'This passage is available in the Library (More → Library).'; }); }
     };
     box.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.woven-ref'); if(b && window.navigateToRef) window.navigateToRef(b.getAttribute('data-ref')); });
@@ -196,7 +275,14 @@
       if(!el || document.querySelector('[data-woven-id="w' + i + '"]')) return;
       var node = render(item); node.setAttribute('data-woven', item.at); node.setAttribute('data-woven-id', 'w' + i);
       if(wovenOpen() && item.kind !== 'prologue') setTimeout(function(){ var h = node.querySelector('.woven-head'); if(h && !node.classList.contains('open')) h.click(); }, 0);
-      el.parentNode.insertBefore(node, item.before ? el : el.nextSibling);
+      if(item.before){ el.parentNode.insertBefore(node, el); }
+      else {
+        // After the verse — but after any companion cards already placed there,
+        // so several books at one verse keep their listed order.
+        var after = el;
+        while(after.nextElementSibling && after.nextElementSibling.classList && after.nextElementSibling.classList.contains('woven')) after = after.nextElementSibling;
+        el.parentNode.insertBefore(node, after.nextSibling);
+      }
     });
   }
   // "Interweave" switch: when on, every companion text opens inline as you read.

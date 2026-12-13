@@ -100,3 +100,10 @@ mark.swrv-hl-pop{animation:swrvHlPop .7s ease-out;border-radius:3px}
 .woven-dss .woven-badge{background:#3a2e1c;color:#f0dfb8}
 .dss-read-here{display:block;width:100%;margin-top:12px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:14px;cursor:pointer;text-align:center}
 #wovenToggleBtn[aria-pressed="true"]::after{content:'On';margin-left:auto;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gold-ink);background:var(--gold);border-radius:999px;padding:2px 7px}
+
+/* Whole-book reader inside a woven card */
+.woven-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.woven-chips::-webkit-scrollbar{display:none}
+.woven-chip{flex:0 0 auto;min-width:40px;min-height:36px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}
+.woven-chip.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.woven-next{display:block;margin-top:12px;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:800;font-size:14px;cursor:pointer}
