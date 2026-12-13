@@ -96,3 +96,7 @@ mark.swrv-hl-pop{animation:swrvHlPop .7s ease-out;border-radius:3px}
 .swrv-atoast-msg{flex:1}
 .swrv-atoast-btn{flex:0 0 auto;min-height:36px;padding:6px 14px;border-radius:999px;border:none;background:#d4af37;color:#14101c;font:800 13px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion: reduce){.swrv-land,mark.swrv-hl-pop{animation:none}.swrv-atoast{transition:none}}
+.woven-jubilees,.woven-dss{border-style:dashed}
+.woven-dss .woven-badge{background:#3a2e1c;color:#f0dfb8}
+.dss-read-here{display:block;width:100%;margin-top:12px;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--gold);background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:14px;cursor:pointer;text-align:center}
+#wovenToggleBtn[aria-pressed="true"]::after{content:'On';margin-left:auto;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gold-ink);background:var(--gold);border-radius:999px;padding:2px 7px}

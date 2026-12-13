@@ -1726,7 +1726,11 @@ window.addEventListener('resize', function(){
 // readable via Library → Dead Sea Scrolls (openDSSReader), not duplicated
 // inline anywhere.
 function renderDSSPlacement(book, chapter, position){
-  if(typeof window.getDSSEnabled !== 'function' || !window.getDSSEnabled()) return '';
+  // The first chapter renders before the toggle code below is defined, so read
+  // the saved preference directly when needed (otherwise the scrolls never
+  // appear on first launch even when the reader turned them on).
+  var _dssOn = (typeof window.getDSSEnabled === 'function') ? window.getDSSEnabled() : (function(){ try{ return localStorage.getItem('swrv_show_dss') === '1'; }catch(e){ return false; } })();
+  if(!_dssOn) return '';
   var all = window.DSS_PLACEMENTS;
   if(!all || !all.length) return '';
   var totalChapters = null;
