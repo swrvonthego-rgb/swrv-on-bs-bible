@@ -5,6 +5,9 @@
   // Public address for the Bible. Cloudflare creates the DNS record and the
   // HTTPS certificate on deploy (swrvonthego.pro is a zone on this account).
   // The workers.dev address keeps working too.
+  // Keep the original workers.dev address alive too (adding a custom domain
+  // otherwise switches it off, breaking every link already shared).
+  "workers_dev": true,
   "routes": [
     { "pattern": "bible.swrvonthego.pro", "custom_domain": true }
   ],
