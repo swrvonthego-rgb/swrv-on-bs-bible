@@ -79,3 +79,20 @@
 .woven-refs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .woven-ref,.woven-open{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
 .woven-open{border-color:var(--gold);color:var(--gold);font-weight:700;margin-top:6px}
+
+/* ===== "Where did it go?" feedback ===== */
+.swrv-fly{position:fixed;z-index:100500;font-size:26px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));will-change:transform,opacity}
+@keyframes swrvLand{0%{transform:scale(1);box-shadow:0 0 0 0 var(--gold)}35%{transform:scale(1.18)}100%{transform:scale(1);box-shadow:0 0 0 14px transparent}}
+.swrv-land{animation:swrvLand .8s ease-out;position:relative}
+.swrv-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font:800 11px/18px -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg-1);pointer-events:none}
+#moreMenuBtn{position:relative}
+#memoryBtn.swrv-has-new::after{content:'New';margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--gold-ink);background:var(--gold);border-radius:999px;padding:2px 7px}
+@keyframes swrvHlPop{0%{box-shadow:0 0 0 0 rgba(212,175,55,.75)}100%{box-shadow:0 0 0 10px rgba(212,175,55,0)}}
+mark.swrv-hl-pop{animation:swrvHlPop .7s ease-out;border-radius:3px}
+.swrv-atoast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  z-index:100400;display:flex;align-items:center;gap:12px;width:min(440px, calc(100vw - 24px));box-sizing:border-box;padding:10px 10px 10px 16px;border-radius:16px;
+  background:rgba(20,16,28,.96);color:#f3e9d2;font:500 14px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .22s,transform .22s}
+.swrv-atoast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.swrv-atoast-msg{flex:1}
+.swrv-atoast-btn{flex:0 0 auto;min-height:36px;padding:6px 14px;border-radius:999px;border:none;background:#d4af37;color:#14101c;font:800 13px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.swrv-land,mark.swrv-hl-pop{animation:none}.swrv-atoast{transition:none}}

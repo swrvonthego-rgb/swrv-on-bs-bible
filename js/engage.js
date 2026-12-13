@@ -75,7 +75,12 @@
   }
   function startPlan(id){
     put(PLAN_KEY, { id:id, started:dayKey(), done:{} });
-    renderToday(); toast('Plan started — ' + PLANS[id].name);
+    renderToday();
+    // Show where the plan now lives: its section in Today, scrolled into view and pulsing.
+    var sec = document.querySelector('#todayBody .today-chips');
+    sec = sec && sec.closest('.today-sec');
+    if(sec){ sec.scrollIntoView({behavior:'smooth', block:'center'}); if(window.swrvFeedback) setTimeout(function(){ window.swrvFeedback.land(sec); }, 250); }
+    toast('📅 ' + PLANS[id].name + ' started — today\'s chapters are below. Tap one to read.');
   }
   function stopPlan(){ if(confirm('Stop this reading plan? Your progress in it will be cleared.')){ LS.removeItem(PLAN_KEY); renderToday(); } }
   function markPlanChapter(slug, c){
@@ -290,6 +295,8 @@
       if(document.querySelector('.modal.show, .study-sheet.open, #todayPanel.show, .search-drawer.show')) return;
       if(dx < 0 && typeof window.nextChapter === 'function') window.nextChapter();
       if(dx > 0 && typeof window.prevChapter === 'function') window.prevChapter();
+      // Say where the swipe took you.
+      setTimeout(function(){ toast((dx < 0 ? '→ ' : '← ') + display(window.currentBook) + ' ' + window.currentChapter); }, 450);
     }, {passive:true});
   }
 
