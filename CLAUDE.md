@@ -12,3 +12,8 @@ Match changes to exactly what was requested. Don't proactively expand a bug-fix 
 
 ## Deploy reality check
 This repo has **two separate live deployments** that both auto-deploy from `main`: a Cloudflare Workers deployment and a Cloudflare Pages deployment (see `_worker.js` for why Pages needs its own entry point). Before telling the user something is fixed, confirm it's actually merged into `main` — a fix sitting in an open, unmerged PR branch is not live anywhere, and saying otherwise is misleading.
+
+## After every addition: spell out what the owner still needs to do
+End every completed change with a short "What you need to do" list — even if it's
+"Nothing new." Include any outstanding owner-only actions (credentials, dashboard
+settings, real-device checks) with exact steps, re-checked live before listing.
