@@ -10,6 +10,7 @@
   "server": {
     "allowNavigation": [
       "www.swrvonthego.pro",
+      "bible.swrvonthego.pro",
       "swrv-on-bs-bible.swrvonthego.workers.dev",
       "accounts.google.com"
     ]
