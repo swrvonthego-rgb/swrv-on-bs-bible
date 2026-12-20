@@ -143,3 +143,10 @@ mark.mv-diff{background:rgba(212,175,55,.32);color:inherit;border-radius:3px;pad
 .cc-ref{min-width:52px;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
 .cc-ref:hover{border-color:var(--gold)}
 .cc-btn{margin-top:6px}
+
+/* Prophecy & Fulfillment screen */
+.pf-pair{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg-2)}
+.pf-head{display:block;width:100%;text-align:left;padding:12px 14px;border:none;background:transparent;color:var(--fg);cursor:pointer;min-height:44px}
+.pf-topic{display:block;font-weight:700;font-size:15px}
+.pf-refs{display:block;font-size:13px;color:var(--gold);margin-top:2px}
+.pf-body{padding:0 12px 12px}

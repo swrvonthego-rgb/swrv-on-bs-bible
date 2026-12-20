@@ -41,7 +41,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <link rel="stylesheet" href="css/side-dock.css?v=20260819dockfix10">
 <link rel="stylesheet" href="css/dead-sea-scrolls.css?v=20261105dss1">
 <link rel="stylesheet" href="css/button-feel.css?v=20260819feel1">
-<link rel="stylesheet" href="css/engage.css?v=20261220cc1">
+<link rel="stylesheet" href="css/engage.css?v=20261220pf1">
 <link rel="stylesheet" href="css/parchment-calm.css?v=20261220parch1">
 </head>
 <body data-theme="vintage">
@@ -195,6 +195,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
         <button id="dssToggleBtn" class="more-menu-item" onclick="toggleDSSOverlay()" aria-pressed="false" title="Show Dead Sea Scrolls manuscript notes inline with Scripture, at the chapters they bear on"><span>📜</span> Dead Sea Scrolls</button>
         <button id="wovenToggleBtn" class="more-menu-item" onclick="toggleWovenOpen()" aria-pressed="false" title="Open Enoch, Jubilees, Dead Sea Scrolls and Septuagint passages inline, right where they belong in the story"><span>🧵</span> Interweave Companion Texts</button>
         <button class="more-menu-item" onclick="closeMoreMenu();showManuscriptDifferences()" title="Where the Dead Sea Scrolls, the Septuagint and the standard Hebrew read differently"><span>📜</span> Manuscript Differences</button>
+        <button class="more-menu-item" onclick="openProphecyFulfillment()" title="Old Testament promises and their New Testament fulfillments, side by side"><span>🔗</span> Prophecy &amp; Fulfillment</button>
         <button id="mvToggleBtn" class="more-menu-item" onclick="toggleVariantMarkers()" aria-pressed="true" title="Show or hide the ≠ markers on verses where manuscripts differ"><span>≠</span> Manuscript Markers on Verses</button>
         <button class="more-menu-item" onclick="closeMoreMenu();openThemePicker()" title="Choose a color theme, or match your phone's light/dark setting"><span>🎨</span> Theme</button>
         <hr class="more-menu-divider">
@@ -756,6 +757,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <script src="js/manuscripts.js?v=20261220mv1" defer></script>
 <script src="js/concordance.js?v=20261220cc1" defer></script>
 <script src="js/reading-polish.js?v=20261220parch1" defer></script>
+<script src="js/prophecy.js?v=20261220pf1" defer></script>
 <!-- Background-load every canonical book at idle so global search isn't
      limited to whatever chapter the user has navigated to. -->
 <script>
