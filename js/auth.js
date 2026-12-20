@@ -103,7 +103,11 @@
       b.disabled = true;
       b.innerHTML = b.innerHTML.replace(/Continue with Google/i, 'Connecting…');
     });
-    window.location.href = apiBase() + '/api/auth/google/start';
+    // Start from this page's own origin so Google returns the session to the
+    // same site the reader is on (apiBase() is the workers.dev address, which
+    // would sign people in on the wrong domain when they use bible.swrvonthego.pro).
+    const origin = /^https?:$/.test(location.protocol) ? location.origin : apiBase();
+    window.location.href = origin + '/api/auth/google/start';
   };
 
   // Sign in with Apple.
