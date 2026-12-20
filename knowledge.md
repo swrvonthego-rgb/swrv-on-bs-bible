@@ -62,6 +62,7 @@ openly-licensed content (no royalties).
 | `css/styles.css` | **Protected** (see rules). Base styles/themes. |
 | `css/engage.css` | Styles for all newer modules (Today, woven, manuscripts, concordance, prophecy, credits, Apple button...). |
 | `css/parchment-calm.css` | Additive parchment readability layer (88% overlay, darker ink, faint underlines, study-font weight). Delete to revert. |
+| `css/landing-parchment.css` | Additive parchment-paper look for the welcome/landing page (warm tan sheet, sepia ink, gold buttons). Delete to revert to the dark landing page. |
 | `css/fonts.css`, `css/fonts-study.css` | Bundled fonts (`assets/fonts`, licences in `assets/fonts/LICENSES`). |
 | `data/interlinear/<Book>.js` | STEPBible word alignment per book, lazy-loaded. |
 | `data/cultural-context-cards*.js` | 92 cultural notes keyed by verse (`window.CULTURAL_CARDS`). |
