@@ -14,19 +14,21 @@
 // installed/cached can keep serving old script/style bytes indefinitely,
 // even though the server is already serving the new deploy (cache-first
 // below never re-checks the network for a URL it already has cached).
-const CACHE_NAME = 'swrv-kingdom-bible-v20261220cc1';
+const CACHE_NAME = 'swrv-kingdom-bible-v20261220parch1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './css/styles.css?v=20261206ux4',
   './css/fonts.css?v=20261220fonts1',
+  './css/fonts-study.css?v=20261220parch1',
+  './css/parchment-calm.css?v=20261220parch1',
   './css/audio-sync.css?v=20260820audio1',
   './css/chapter-context.css?v=20260818ctx1',
   './css/side-dock.css?v=20260819dockfix10',
   './css/button-feel.css?v=20260819feel1',
   // Active JS bundle
-  './js/app.js?v=20261213wv2',
+  './js/app.js?v=20261220parch1',
   './js/tour.js?v=20261206tour3',
   './js/chapter-context.js?v=20260918merge1',
   './js/floating-widgets.js?v=20260804dock1',
@@ -40,6 +42,7 @@ const CORE_ASSETS = [
   './data/manuscript-variants.js?v=20261220mv1',
   './js/manuscripts.js?v=20261220mv1',
   './js/concordance.js?v=20261220cc1',
+  './js/reading-polish.js?v=20261220parch1',
   './data/cultural-context-cards-2.js?v=20261207cc2',
   './data/cultural-context-cards-3.js?v=20261213cc3',
   './css/engage.css?v=20261207il1',

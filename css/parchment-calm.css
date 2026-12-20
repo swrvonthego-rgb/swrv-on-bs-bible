@@ -1,0 +1,63 @@
+/* ============================================================
+   Parchment readability layer — ADDITIVE ONLY.
+   Loaded after css/styles.css. Nothing in styles.css was changed;
+   delete this file (and its <link> in index.html) to get the
+   previous look back exactly.
+
+   Measured contrast (darkest pixel of assets/vintage/parchment.jpg
+   under the 88% overlay = rgb(212,199,172)):
+     body ink  #2c1e0c ......... 9.68:1   (was 1.08:1 over that spot with no overlay)
+     red-letter #6c0f08 ........ 7.35:1   (old #a01a10 would be 4.74:1)
+   Over the darkest 12px patch (rgb 224,210,182): 10.84:1 and 8.2:1.
+   ============================================================ */
+
+/* 1. Calm the photo texture behind the reading column with a soft
+      parchment-tone sheet at 88%. The photo still shows through (12%),
+      the vignette/foxing on the page around the column is untouched,
+      and headings keep their font. */
+[data-theme="vintage"] .main{
+  position:relative;
+  isolation:isolate;          /* keeps the overlay behind text, above the photo */
+  /* 2. Ink a notch darker inside the reading column only */
+  --fg:#2c1e0c;
+  --red-letter:#6c0f08;
+}
+[data-theme="vintage"] .main::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:rgba(232,220,192,0.88);
+  z-index:-1;
+  pointer-events:none;
+}
+
+/* 3. Word underlines: faint until the word is hovered, focused or tapped */
+[data-theme="vintage"] .main .definable{
+  border-bottom-color:rgba(96,77,29,0.22);
+}
+[data-theme="vintage"] .main .verse-text.red-letter .definable{
+  border-bottom-color:rgba(108,15,8,0.22);
+}
+[data-theme="vintage"] .main .definable:hover,
+[data-theme="vintage"] .main .definable:focus-visible,
+[data-theme="vintage"] .main .definable:active,
+[data-theme="vintage"] .main .definable.swrv-tapped{
+  border-bottom-color:var(--gold);
+}
+[data-theme="vintage"] .main .verse-text.red-letter .definable:hover,
+[data-theme="vintage"] .main .verse-text.red-letter .definable:active,
+[data-theme="vintage"] .main .verse-text.red-letter .definable.swrv-tapped{
+  border-bottom-color:var(--red-letter);
+}
+
+/* 4. Study fonts (Text Size → Font → Cardo / EB Garamond): body weight 500.
+      EB Garamond has a true 500 weight. Cardo is only cut in 400 and 700, so a
+      hairline text-stroke gives it the same slightly fuller colour on the page. */
+html[data-bible-font="cardo"] .verse-text,
+html[data-bible-font="ebgaramond"] .verse-text{
+  font-weight:500;
+}
+html[data-bible-font="cardo"] .verse-text{
+  -webkit-text-stroke:0.25px currentColor;
+}

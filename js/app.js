@@ -7358,7 +7358,11 @@ window._renderChapterIntro = function(book, chapterNum) {
   const FAMILIES = [
     { id:'serif',   label:'Serif',    stack:"'Iowan Old Style','Palatino Linotype',Georgia,serif" },
     { id:'garamond',label:'Garamond', stack:"'Cormorant Garamond','Crimson Pro',Georgia,serif" },
-    { id:'sans',    label:'Clean',    stack:"-apple-system,'Helvetica Neue',Arial,sans-serif" }
+    { id:'sans',    label:'Clean',    stack:"-apple-system,'Helvetica Neue',Arial,sans-serif" },
+    // Study fonts, bundled offline in css/fonts-study.css (SIL OFL). Picking one
+    // also sets weight 500 (css/parchment-calm.css) and at least 17px.
+    { id:'cardo',      label:'Cardo',       stack:"'Cardo','Iowan Old Style',Georgia,serif", study:true },
+    { id:'ebgaramond', label:'EB Garamond', stack:"'EB Garamond','Cardo',Georgia,serif",     study:true }
   ];
 
   let currentSize   = 17;
@@ -7393,6 +7397,7 @@ window._renderChapterIntro = function(book, chapterNum) {
       // the property on body too, where the theme rule itself lives, wins the tie.
       document.documentElement.style.setProperty('--font-body', fam.stack);
       if(document.body) document.body.style.setProperty('--font-body', fam.stack);
+      document.documentElement.setAttribute('data-bible-font', fam.id);
     }
     const btn = document.getElementById('fontSizeBtn');
     if(btn) btn.textContent = 'Aa ' + currentSize;
@@ -7470,7 +7475,12 @@ window._renderChapterIntro = function(book, chapterNum) {
   window._typoSetSize    = function(sz){ setSize(sz); };
   window._typoStep       = function(d){ setSize(currentSize+d); };
   window._typoInputSize  = function(v){ var n=parseInt(v,10); if(!isNaN(n)) setSize(n); };
-  window._typoSetFamily  = function(fid){ currentFamily=fid; familyExplicitlySet=true; applyTypography(); };
+  window._typoSetFamily  = function(fid){
+    currentFamily=fid; familyExplicitlySet=true;
+    var f = FAMILIES.find(function(x){ return x.id===fid; });
+    if(f && f.study && currentSize < 17) currentSize = 17;   // study fonts read best at 17px or larger
+    applyTypography();
+  };
   window._typoClose      = function(){ _closePanel(); };
   window._typoGetSize    = function(){ return currentSize; };
   window._typoTogglePanel = function(){ togglePanel(); };
