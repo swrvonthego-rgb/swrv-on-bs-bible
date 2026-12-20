@@ -20,7 +20,7 @@
     { global: 'BARUCH',          src: 'data/apocrypha-baruch.js' },
     { global: 'AZARIAH',         src: 'data/apocrypha-azariah.js' },
     { global: 'MANASSEH',        src: 'data/apocrypha-manasseh.js' },
-    { global: 'DSS',             src: 'data/dead-sea-scrolls.js' },
+    { global: 'DSS',             src: 'data/dead-sea-scrolls-v2.js' }   // v2: public-domain / original summaries (old file kept as backup, not loaded),
     { global: 'ENOCH',           src: 'data/enoch.js' },
     { global: 'JUBILEES',        src: 'data/jubilees.js' },
     { global: 'CROSS_SOURCE_MAP',src: 'data/cross-source-map.js' },

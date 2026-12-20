@@ -72,7 +72,7 @@
     ['Habakkuk 2:5', PH.concat('VIII-IX'), 'Pesher Habakkuk cols. VIII–IX — the Wicked Priest', 'The scroll applies the arrogant man of 2:5 to a "Wicked Priest" who persecuted the community.'],
     ['Habakkuk 2:15', PH.concat('XI'), 'Pesher Habakkuk col. XI — the Day of Atonement confrontation', 'The scroll describes the Wicked Priest pursuing the Teacher on the community\'s Day of Atonement.'],
     ['Habakkuk 2:17', PH.concat('XII-XIII'), 'Pesher Habakkuk cols. XII–XIII — idols and final judgment', 'The commentary ends looking ahead to the day when idolaters are destroyed.']
-  ].forEach(function(d){ WOVEN.push({ at:d[0], kind:'dss', title:d[2], why:d[3], src:{ g:'DSS', file:'data/dead-sea-scrolls.js', path:d[1] }, label:d[2].split(' — ')[0] }); });
+  ].forEach(function(d){ WOVEN.push({ at:d[0], kind:'dss', title:d[2], why:d[3], src:{ g:'DSS', file:'data/dead-sea-scrolls-v2.js', path:d[1] }, label:d[2].split(' — ')[0] }); });
 
   // ---- Book of Jubilees, chapter by chapter, beside the story it retells ----
   [
@@ -130,15 +130,15 @@
       why:'Daniel sees "one like a son of man" coming with the clouds. The Parables of Enoch (chs. 37–71) develop that figure: the Elect One, named before creation, seated on the throne of glory to judge — the title Jesus used for himself most often.' },
     { at:'Luke 6:26', kind:'enoch', g:'ENOCH', file:'data/enoch.js', base:['Epistle'], name:'1 Enoch — Epistle', unit:'Part', title:'1 Enoch: The Epistle of Enoch — woes to the rich and powerful',
       why:'Jesus\' "Woe to you who are rich" (Luke 6:24-26) echoes a pattern found in the Epistle of Enoch (chs. 91–108): blessings on the righteous poor and repeated woes on oppressors who trust in wealth.' },
-    { at:'Isaiah 40:3', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Community Rule','sections'], name:'Community Rule', unit:'Column', title:'Community Rule (1QS) — "prepare the way in the wilderness"',
+    { at:'Isaiah 40:3', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls-v2.js', base:['Community Rule','sections'], name:'Community Rule', unit:'Column', title:'Community Rule (1QS) — "prepare the way in the wilderness"',
       why:'The Qumran community quoted this very verse to explain why they withdrew to the desert to study the Law (1QS VIII). The Gospels apply the same verse to John the Baptist, who preached in that same wilderness.' },
-    { at:'Numbers 24:17', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Damascus Document','sections'], name:'Damascus Document', unit:'Column', title:'Damascus Document (CD) — the Star out of Jacob',
+    { at:'Numbers 24:17', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls-v2.js', base:['Damascus Document','sections'], name:'Damascus Document (Charles 1913)', unit:'Section', title:'Damascus Document (CD) — the Star out of Jacob',
       why:'Balaam\'s "star out of Jacob" was read at Qumran as a coming leader; the Damascus Document quotes it (CD VII). It also sets out the community\'s history and rules.' },
-    { at:'Daniel 12:1', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['War Scroll','sections'], name:'War Scroll', unit:'Column', title:'War Scroll (1QM) — Michael and the final battle',
+    { at:'Daniel 12:1', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls-v2.js', base:['War Scroll','sections'], name:'War Scroll', unit:'Column', title:'War Scroll (1QM) — Michael and the final battle',
       why:'Daniel 12:1 promises Michael will arise in a time of trouble. The War Scroll draws on Daniel 11–12 to describe a final 40-year war of the Sons of Light against the Sons of Darkness, with Michael leading the angels.' },
-    { at:'Psalms 150:6', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Thanksgiving Hymns','sections'], name:'Thanksgiving Hymns', unit:'Column', title:'Thanksgiving Hymns (1QH) — psalms from Qumran',
+    { at:'Psalms 150:6', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls-v2.js', base:['Thanksgiving Hymns','sections'], name:'Thanksgiving Hymns', unit:'Column', title:'Thanksgiving Hymns (1QH) — psalms from Qumran',
       why:'The Psalter ends here. At Qumran, new psalms kept being written: the Hodayot, hymns that begin "I thank you, O Lord," full of awe at God\'s grace to frail humans.' },
-    { at:'Deuteronomy 17:14', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls.js', base:['Temple Scroll','sections'], name:'Temple Scroll', unit:'Column', title:'Temple Scroll (11QT) — the Law rewritten in God\'s own voice',
+    { at:'Deuteronomy 17:14', kind:'dss', g:'DSS', file:'data/dead-sea-scrolls-v2.js', base:['Temple Scroll','sections'], name:'Temple Scroll', unit:'Column', title:'Temple Scroll (11QT) — the Law rewritten in God\'s own voice',
       why:'Deuteronomy 17 gives the law of the king. The Temple Scroll, the longest Dead Sea Scroll, restates laws from Exodus–Deuteronomy as if spoken by God directly, and greatly expands this "law of the king" (cols. 56–59).' }
   ].forEach(function(b){
     WOVEN.push({ at:b.at, before:b.before, kind:b.kind, title:b.title, why:b.why,
