@@ -41,7 +41,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <link rel="stylesheet" href="css/side-dock.css?v=20260819dockfix10">
 <link rel="stylesheet" href="css/dead-sea-scrolls.css?v=20261105dss1">
 <link rel="stylesheet" href="css/button-feel.css?v=20260819feel1">
-<link rel="stylesheet" href="css/engage.css?v=20261220pf1">
+<link rel="stylesheet" href="css/engage.css?v=20261220cr1">
 <link rel="stylesheet" href="css/parchment-calm.css?v=20261220parch1">
 </head>
 <body data-theme="vintage">
@@ -202,6 +202,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
         <div class="more-menu-section-label">About</div>
         <button class="more-menu-item" onclick="showWelcomePage()" title="Back to the welcome/landing page"><span>🏠</span> Welcome Page</button>
         <button class="more-menu-item" onclick="closeMoreMenu();showModal('about')"><span>💛</span> A Quick Word</button>
+        <button class="more-menu-item" onclick="showCredits()" title="Every text, dataset and font in the app and its license"><span>©</span> Credits &amp; Licenses</button>
         <button class="more-menu-item" onclick="closeMoreMenu();showModal('story')"><span>📜</span> Story</button>
         <button class="more-menu-item" onclick="closeMoreMenu();showModal('peoples')"><span>👥</span> Peoples</button>
         <button class="more-menu-item" onclick="closeMoreMenu();showModal('rules')"><span>📜</span> Rules</button>
@@ -759,6 +760,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <script src="js/reading-polish.js?v=20261220parch1" defer></script>
 <script src="js/prophecy.js?v=20261220pf1" defer></script>
 <script src="js/native.js?v=20261220nt1" defer></script>
+<script src="js/credits.js?v=20261220cr1" defer></script>
 <!-- Background-load every canonical book at idle so global search isn't
      limited to whatever chapter the user has navigated to. -->
 <script>

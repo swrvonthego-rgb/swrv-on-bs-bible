@@ -150,3 +150,11 @@ mark.mv-diff{background:rgba(212,175,55,.32);color:inherit;border-radius:3px;pad
 .pf-topic{display:block;font-weight:700;font-size:15px}
 .pf-refs{display:block;font-size:13px;color:var(--gold);margin-top:2px}
 .pf-body{padding:0 12px 12px}
+
+/* Credits & Licenses */
+.cr-item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.cr-item:first-of-type{border-top:none}
+.cr-item b{font-size:14px}
+.cr-lic{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);text-align:right;white-space:nowrap}
+.cr-item small{grid-column:1 / -1;color:var(--fg-dim);font-size:12.5px;line-height:1.45}
+.cr-item a,.mv-key a{color:var(--gold)}
