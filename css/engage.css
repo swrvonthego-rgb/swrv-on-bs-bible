@@ -133,3 +133,13 @@ mark.mv-diff{background:rgba(212,175,55,.32);color:inherit;border-radius:3px;pad
 .mv-p{margin:0;font-size:14px;line-height:1.55}
 .mv-key{font-size:12px;color:var(--fg-dim);margin:4px 2px 10px}
 .mv-item small{display:block;margin-top:2px}
+
+/* Concordance sheet */
+.cc-lemma{margin:0 0 6px;font-size:14px;line-height:1.5}
+.cc-orig{font-size:20px;font-weight:700}
+.cc-sum{margin:0 0 10px;font-size:14px}
+.cc-books{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cc-refs{display:flex;flex-wrap:wrap;gap:6px}
+.cc-ref{min-width:52px;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}
+.cc-ref:hover{border-color:var(--gold)}
+.cc-btn{margin-top:6px}
