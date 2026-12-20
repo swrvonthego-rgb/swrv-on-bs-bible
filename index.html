@@ -11,7 +11,7 @@
 window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 </script>
 <title>SWRV Kingdom Bible</title>
-<meta name="description" content="The SWRV Kingdom Bible — multi-source Bible study with Kingdom theology, ANE context, peoples profiles, cultural insights, Strong's Hebrew/Greek lexicons, Enoch and Josephus.">
+<meta name="description" content="The SWRV Kingdom Bible — whole-Bible study with the Berean Standard Bible, King James Version, Hebrew and Greek word study, ancient Near East context, people and place profiles, and 1 Enoch, Jubilees, the Apocrypha and the Dead Sea Scrolls woven in.">
 
 <!-- iOS home screen icons - point to cover image -->
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
@@ -75,7 +75,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
           KINGDOM<br>
           <span class="landing-headline-gold">BIBLE</span>
         </h1>
-        <p class="landing-desc">A multi-source Bible study tool built for people who want to understand what the scripture <em>actually</em> meant to the people who first read it — original Hebrew and Greek word definitions, cultural context from the ancient Near East, accurate people profiles, and Kingdom theology. All 66 books. Every study tool. Free.</p>
+        <p class="landing-desc">A whole-Bible study tool for people who want to understand what the scripture <em>actually</em> meant to the people who first read it. All 66 books in the Berean Standard Bible with the King James Version beside it, the Hebrew and Greek behind the words, cultural context from the ancient Near East, people and place profiles, and Kingdom theology. 1 Enoch, Jubilees, the Apocrypha, and the Dead Sea Scrolls sit beside the verses they belong to. Free.</p>
         <div class="landing-cta-row">
           <button class="landing-open-btn" onclick="dismissSplash()">📖 Open Live App</button>
           <button class="landing-share-btn" onclick="dismissSplashAndStartTour()">🎯 Take the Tour</button>
@@ -126,16 +126,57 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 
     <!-- What's inside -->
     <div class="landing-section">
-      <div class="landing-section-label">WHAT'S INSIDE</div>
+      <div class="landing-section-label">WHAT'S INSIDE — THE BIBLE</div>
+      <p class="landing-section-sub">All 66 books, with the study tools built into the text.</p>
       <div class="landing-features-list">
-        <div class="landing-feat"><span class="landing-feat-icon">📖</span><div><strong>Full 66-Book Scripture</strong><p>All books, all chapters, all verses — offline capable as a PWA.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">🔤</span><div><strong>Original-Language Definitions</strong><p>Tap any word. See the Hebrew or Greek behind it with full lexicon depth.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">🏛️</span><div><strong>Cultural Context Cards</strong><p>Ancient Near East customs, honor-shame dynamics, Roman law explained per verse.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">👤</span><div><strong>Accurate People Profiles</strong><p>Biblical figures described from the historical record — skin, dress, food, culture.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">📍</span><div><strong>Map Links for Every Place</strong><p>Tap any location — Mount Hermon, Sinai, Babylon — to open it on Google or Apple Maps.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">🔊</span><div><strong>Real Audio Bible</strong><p>Listen chapter by chapter with the actual recorded Berean Standard Bible — the verse being read highlights as it plays.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">📝</span><div><strong>Personal Notes</strong><p>Sign in with Google or email. Your notes and reading progress sync across devices.</p></div></div>
-        <div class="landing-feat"><span class="landing-feat-icon">📶</span><div><strong>Works Offline</strong><p>Install it to your home screen. Runs like a native app, no internet required after first load.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📖</span><div><strong>The Whole Bible</strong><p>All 66 books: 1,189 chapters and 31,102 verses. The Berean Standard Bible is the reading text, with the King James Version right beside it.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🔁</span><div><strong>Translation Comparison</strong><p>Compare the BSB, KJV, JPS 1917 (Tanakh), Hebrew Masoretic Text, Greek New Testament, and Septuagint Greek where it is loaded.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🔤</span><div><strong>Hebrew &amp; Greek Word Study</strong><p>Tap any underlined word in the 66 books to see the Hebrew or Greek behind it, its Strong's number, and full lexicon depth. Tap any word in 1 Enoch or Jubilees to look it up in the Bible dictionary.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🔊</span><div><strong>Complete Audio Bible</strong><p>Listen to all 66 books — 1,189 recorded Berean Standard Bible chapters from Faith Comes By Hearing. The verse being read is highlighted, chapters continue automatically, and any verse can repeat on loop.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📶</span><div><strong>Works Offline</strong><p>Install it to your home screen. Reading and study work without internet after the first load.</p></div></div>
+      </div>
+    </div>
+
+    <!-- Companion library -->
+    <div class="landing-section">
+      <div class="landing-section-label">THE COMPANION LIBRARY</div>
+      <p class="landing-section-sub">Texts outside the 66 books, clearly labeled and placed where they belong.</p>
+      <div class="landing-features-list">
+        <div class="landing-feat"><span class="landing-feat-icon">🧵</span><div><strong>Woven Into the Story</strong><p>86 readings from 1 Enoch, Jubilees, the Apocrypha, and the Dead Sea Scrolls sit at the verse they belong to. They stay collapsed until you tap, and every card says what the text is.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📜</span><div><strong>1 Enoch &amp; Jubilees</strong><p>1 Enoch in five sections — Watchers, Parables, Astronomy, Dreams, and Epistle — and Jubilees in all 50 chapters. Both translated by R. H. Charles.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📚</span><div><strong>Apocrypha</strong><p>Nine texts from the Septuagint and King James Apocrypha tradition: Tobit, Judith, Wisdom of Solomon, Sirach, 1 and 2 Maccabees, Baruch with the Letter of Jeremiah, Prayer of Azariah and Song of the Three, and Prayer of Manasseh.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📜</span><div><strong>Dead Sea Scrolls</strong><p>Seven scroll texts: Community Rule, War Scroll, Thanksgiving Hymns, Pesher Habakkuk, Genesis Apocryphon, Temple Scroll, and the Damascus Document (R. H. Charles, 1913). The other six are original summaries written for this app, not translations.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🏛️</span><div><strong>Reference Works</strong><p>Read and search the full public-domain texts of Josephus, <em>Antiquities of the Jews</em> (Whiston); Alfred Edersheim's <em>The Temple</em> and <em>Sketches of Jewish Social Life</em>; Thayer's Greek-English Lexicon; and the full Brown-Driver-Briggs Hebrew Lexicon.</p></div></div>
+      </div>
+    </div>
+
+    <!-- Study tools -->
+    <div class="landing-section">
+      <div class="landing-section-label">STUDY TOOLS</div>
+      <p class="landing-section-sub">Context, cross-references, and study helps for every chapter.</p>
+      <div class="landing-features-list">
+        <div class="landing-feat"><span class="landing-feat-icon">🏛️</span><div><strong>Cultural Context</strong><p>A context note for every one of the 1,189 chapters, 92 verse-level cultural cards, and deep Ancient Near East culture boxes for Genesis, Exodus, and Leviticus.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">👤</span><div><strong>People Profiles</strong><p>98 profiles of biblical people and peoples: the biblical record, region, appearance, diet, and sources.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📍</span><div><strong>Places &amp; Maps</strong><p>64 places with Bible background, geography, and Kingdom significance. Tap a place to open Google Maps or Apple Maps.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🔗</span><div><strong>Prophecy &amp; Fulfillment</strong><p>60 Old Testament promises paired with their New Testament fulfillments, in one screen.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📜</span><div><strong>Manuscript Differences</strong><p>18 side-by-side notes where the Masoretic Text differs from the Dead Sea Scrolls, Septuagint, Samaritan Pentateuch, Syriac, or Latin Vulgate. Optional ≠ markers show where in the text.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🧵</span><div><strong>Threads &amp; Questions</strong><p>40 deep commentary threads — Watchers, the afterlife, culture, identity, and more — plus Questions &amp; Answers notes for study.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🕰️</span><div><strong>Chronological Reading</strong><p>Read in canonical or chronological book order, or open the Chronological Master: 100 waypoints from creation through Revelation, with the Bible, 1 Enoch, and Josephus interleaved.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🔎</span><div><strong>Search Everything</strong><p>Search verses, words, Strong's numbers, people, places, themes, events, and companion texts. The concordance lists every verse that uses a word, and the reference works have their own search.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📔</span><div><strong>Dictionary &amp; Lexicons</strong><p>Curated Bible dictionary, Strong's Hebrew (8,674 entries) and Greek (5,523 entries), BDB, Thayer's, a historical Bible dictionary, and a plain-English glossary.</p></div></div>
+      </div>
+    </div>
+
+    <!-- Your reading -->
+    <div class="landing-section">
+      <div class="landing-section-label">YOUR READING</div>
+      <p class="landing-section-sub">Tools that help you stay in the text.</p>
+      <div class="landing-features-list">
+        <div class="landing-feat"><span class="landing-feat-icon">🧠</span><div><strong>Three Reading Modes</strong><p>New Reader keeps it plain. Study adds context. Scholar opens the full library.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">☀️</span><div><strong>Today</strong><p>A reading streak, Verse of the Day, and five reading plans: Whole Bible in a Year, New Testament in 90 Days, Gospels in 30 Days, Psalms in 30 Days, and Proverbs in 31 Days.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">📝</span><div><strong>Notes, Highlights &amp; Sharing</strong><p>Bookmark verses, add your own notes, and highlight text in color. Share any verse with a link that opens straight to it.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">☁️</span><div><strong>Sync Across Devices</strong><p>Sign in with Google or email. Your notes, bookmarks, highlights, plans, and reading progress stay with you.</p></div></div>
+        <div class="landing-feat"><span class="landing-feat-icon">🎨</span><div><strong>Themes, Fonts &amp; Music</strong><p>Five color themes, bundled study fonts including Cardo and EB Garamond, text size controls, a music player with three background tracks or your own audio, and a 17-step guided tour.</p></div></div>
       </div>
     </div>
 
@@ -386,7 +427,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
   <div class="footer-section">
     <h2>Approved Library — Rule 06 / Rule 13</h2>
     <div class="library-list">
-      Tanakh JPS 1917 · Hebrew Masoretic · King James Version · Septuagint Brenton 1851 · Amplified Bible · Book of Enoch (Jay Winter) · Josephus Antiquities (Whiston) · Strong's Hebrew Lexicon (8674 entries) · Strong's Greek Dictionary · Zondervan Bible Dictionary · Tobit · Judith · Wisdom of Solomon · Sirach · 1–2 Maccabees · Baruch + Letter of Jeremiah · Prayer of Azariah · Prayer of Manasseh · Dead Sea Scrolls (key texts)
+      Berean Standard Bible (BSB) · King James Version · Tanakh JPS 1917 · Hebrew Masoretic · Greek New Testament (Textus Receptus) · Septuagint Brenton 1851 · 1 Enoch (R. H. Charles) · Jubilees (R. H. Charles 1913) · Josephus Antiquities (Whiston) · Edersheim · Thayer · Brown-Driver-Briggs · Strong's Hebrew Lexicon (8,674 entries) · Strong's Greek Dictionary (5,523 entries) · Tobit · Judith · Wisdom of Solomon · Sirach · 1–2 Maccabees · Baruch + Letter of Jeremiah · Prayer of Azariah · Prayer of Manasseh · Dead Sea Scrolls (Damascus Document 1913 and app summaries) · STEPBible TAHOT/TAGNT (CC BY 4.0)
     </div>
   </div>
   <div class="footer-section">

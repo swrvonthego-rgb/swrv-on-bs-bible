@@ -14,7 +14,7 @@
 // installed/cached can keep serving old script/style bytes indefinitely,
 // even though the server is already serving the new deploy (cache-first
 // below never re-checks the network for a URL it already has cached).
-const CACHE_NAME = 'swrv-kingdom-bible-v20261220td1';
+const CACHE_NAME = 'swrv-kingdom-bible-v20261220welcome1';
 const CORE_ASSETS = [
   './',
   './index.html',
