@@ -181,6 +181,24 @@
         }
       }
     }
+    // Prebuilt offline index (data/search-verses.js) covers every book that
+    // hasn't been loaded yet, so Search reaches the whole Bible without
+    // downloading all 66 book files. Loaded books above always take priority.
+    if(window.SWRV_SEARCH_VERSES){
+      const have = new Set(Object.keys(window.BIBLE || {}));
+      if(window.GENESIS) have.add('Genesis');
+      for(const book in window.SWRV_SEARCH_VERSES){
+        if(have.has(book)) continue;
+        for(const r of window.SWRV_SEARCH_VERSES[book]){
+          addVerse(book, r[0], r[1], {
+            synthesized: r[2],
+            sources: r[3] ? { KJV: { text: r[3] } } : null,
+            peopleInVerse: r[4] ? r[4].split(' ') : [],
+            strongsTags: r[5] ? r[5].split(' ').map(function(id){ return { sId: id, w: '' }; }) : []
+          });
+        }
+      }
+    }
 
     // === 2. Definitions / Dictionary ===
     if(window.DEFINITIONS){
@@ -1452,7 +1470,19 @@
     drawer.style.paddingBottom = '';
   }
   function openSearchInner(){
-    if(window.SWRV_startBiblePreload) window.SWRV_startBiblePreload();
+    if(!window.SWRV_SEARCH_VERSES && !window.__swrvSearchIdxLoading){
+      window.__swrvSearchIdxLoading = true;
+      const sc = document.createElement('script');
+      sc.src = 'data/search-verses.js?v=20261220si1'; sc.async = true;
+      sc.onload = function(){
+        if(typeof window.invalidateSearchIndex === 'function') window.invalidateSearchIndex();
+        const inp = document.getElementById('searchInput');
+        if(inp && inp.value.trim() && typeof window.runSearch === 'function') window.runSearch();
+      };
+      document.head.appendChild(sc);
+    }
+    // The prebuilt index (above) replaces downloading every book just to search.
+    if(window.SWRV_startBiblePreload && !window.__swrvSearchIdxLoading && !window.SWRV_SEARCH_VERSES) window.SWRV_startBiblePreload();
     const drawer = document.getElementById('searchDrawer');
     drawer.classList.add('show');
     document.body.style.overflow = 'hidden';
