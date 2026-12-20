@@ -1,0 +1,27 @@
+/* SWRV Kingdom Bible — Tap to define in 1 Enoch and Jubilees (additive) */
+.woven-enoch .woven-verses::before,
+.woven-jubilees .woven-verses::before,
+#modalBody.td-on::before {
+  content: 'Tap any word to see its meaning';
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-mute, #8a7a66);
+  opacity: 0.85;
+  margin: 0 0 8px;
+}
+.td-word {
+  cursor: pointer;
+  border-bottom: 1px dotted transparent;
+  border-radius: 2px;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.td-word:hover,
+.td-word:active,
+.td-word:focus {
+  border-bottom-color: var(--gold, #c9a227);
+  background-color: rgba(201, 162, 39, 0.10);
+}
