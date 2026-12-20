@@ -40,7 +40,7 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <link rel="stylesheet" href="css/side-dock.css?v=20260819dockfix10">
 <link rel="stylesheet" href="css/dead-sea-scrolls.css?v=20261105dss1">
 <link rel="stylesheet" href="css/button-feel.css?v=20260819feel1">
-<link rel="stylesheet" href="css/engage.css?v=20261220apple1">
+<link rel="stylesheet" href="css/engage.css?v=20261220mv1">
 </head>
 <body data-theme="vintage">
 <script>
@@ -192,6 +192,8 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
         <button id="libraryBtn" class="more-menu-item" onclick="closeMoreMenu();showModal('library')"><span>📚</span> Library</button>
         <button id="dssToggleBtn" class="more-menu-item" onclick="toggleDSSOverlay()" aria-pressed="false" title="Show Dead Sea Scrolls manuscript notes inline with Scripture, at the chapters they bear on"><span>📜</span> Dead Sea Scrolls</button>
         <button id="wovenToggleBtn" class="more-menu-item" onclick="toggleWovenOpen()" aria-pressed="false" title="Open Enoch, Jubilees, Dead Sea Scrolls and Septuagint passages inline, right where they belong in the story"><span>🧵</span> Interweave Companion Texts</button>
+        <button class="more-menu-item" onclick="closeMoreMenu();showManuscriptDifferences()" title="Where the Dead Sea Scrolls, the Septuagint and the standard Hebrew read differently"><span>📜</span> Manuscript Differences</button>
+        <button id="mvToggleBtn" class="more-menu-item" onclick="toggleVariantMarkers()" aria-pressed="true" title="Show or hide the ≠ markers on verses where manuscripts differ"><span>≠</span> Manuscript Markers on Verses</button>
         <button class="more-menu-item" onclick="closeMoreMenu();openThemePicker()" title="Choose a color theme, or match your phone's light/dark setting"><span>🎨</span> Theme</button>
         <hr class="more-menu-divider">
         <div class="more-menu-section-label">About</div>
@@ -748,6 +750,8 @@ window.SWRV_API_BASE = 'https://swrv-on-bs-bible.swrvonthego.workers.dev';
 <script src="js/theme.js?v=20261206thm1" defer></script>
 <script src="js/woven.js?v=20261220dss2" defer></script>
 <script src="js/feedback.js?v=20261213fb1" defer></script>
+<script src="data/manuscript-variants.js?v=20261220mv1" defer></script>
+<script src="js/manuscripts.js?v=20261220mv1" defer></script>
 <!-- Background-load every canonical book at idle so global search isn't
      limited to whatever chapter the user has navigated to. -->
 <script>
@@ -764,7 +768,7 @@ window.isBookLocked = function(slug) { return false; };
      map, and Thread Commentary — all "open from a dedicated reader" library
      content (~1.3MB combined) that the default Genesis reading view never
      touches. -->
-<script src="js/preload-library.js?v=20261220dss2" defer></script>
+<script src="js/preload-library.js?v=20261220dss3" defer></script>
 <!-- Background-load the Historical Bible Dictionary (Easton's 1897 +
      Smith's 1863, both public domain; this merged/structured dataset
      compiled by NEUU under CC BY 4.0 — see data/historical-dict/ATTRIBUTION.md)
