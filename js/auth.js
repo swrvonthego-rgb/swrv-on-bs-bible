@@ -106,6 +106,34 @@
     window.location.href = apiBase() + '/api/auth/google/start';
   };
 
+  // Sign in with Apple.
+  // iPhone app (Capacitor): Apple's native sheet via @capacitor-community/apple-sign-in,
+  //   then the identity token is verified by the Worker at /api/auth/apple/native.
+  // Website: redirect to Apple; Apple posts back to the Worker, which returns here
+  //   with ?auth_token=... — started from this page's own origin so the session
+  //   lands on the same site the reader is using.
+  window.authSignInApple = async function(){
+    const btns = document.querySelectorAll('.auth-apple-btn');
+    btns.forEach(function(b){ b.disabled = true; });
+    const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+      && window.Capacitor.Plugins && window.Capacitor.Plugins.SignInWithApple;
+    if(native){
+      try {
+        const res = await native.authorize({ clientId: 'com.swrvonthego.bible', redirectURI: apiBase() + '/api/auth/apple/callback', scopes: 'email name', state: String(Date.now()) });
+        const r = (res && res.response) || {};
+        const { ok, data } = await apiFetch('/api/auth/apple/native', { method:'POST', body: JSON.stringify({ identityToken: r.identityToken, authorizationCode: r.authorizationCode, givenName: r.givenName, familyName: r.familyName }) });
+        if(!ok || !data.token) throw new Error(data.error || 'Sign in with Apple failed.');
+        setToken(data.token); currentUser = data.user; _updateAuthUI(); window.closeAuthModal();
+        if(window.swrvSyncNow) window.swrvSyncNow();
+      } catch(e){
+        if(!/cancel/i.test(String(e && (e.message || e)))) _showAuthError(String(e && e.message || 'Sign in with Apple failed.'));
+      } finally { btns.forEach(function(b){ b.disabled = false; }); }
+      return;
+    }
+    const origin = /^https?:$/.test(location.protocol) ? location.origin : apiBase();
+    window.location.href = origin + '/api/auth/apple/start';
+  };
+
   // Email sign-in
   window.authSignInEmail = async function(){
     _clearAuthError();

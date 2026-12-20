@@ -14,7 +14,7 @@
 // installed/cached can keep serving old script/style bytes indefinitely,
 // even though the server is already serving the new deploy (cache-first
 // below never re-checks the network for a URL it already has cached).
-const CACHE_NAME = 'swrv-kingdom-bible-v20261213cc3';
+const CACHE_NAME = 'swrv-kingdom-bible-v20261220apple1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -93,7 +93,7 @@ const CORE_ASSETS = [
   './data/bible-index.js?v=20260522deepword3',
   './data/source-categories.js?v=20260522deepword3',
   './data/sources-manifest.js?v=20260522deepword3',
-  './data/sources.js?v=20260522deepword3',
+  './data/sources.js?v=20261220noamp',
   // Chronology + cross-refs + companion sources
   './data/chronological-events.js?v=20260522deepword3',
   './data/chronological-map.js?v=20260522deepword3',
@@ -108,7 +108,7 @@ const CORE_ASSETS = [
   './data/bdb-hebrew.js?v=20260522deepword3',
   // Audio narration + media glue
   // Genesis 1-4 + Exodus + Leviticus deep-build enrichments
-  './data/genesis.js?v=20261213audit1',
+  './data/genesis.js?v=20261220noamp',
   './data/pre-history.js?v=20260522deepword3',
   './data/plot-panels.js?v=20260522deepword3',
   './data/heartbeat-callouts.js?v=20260522deepword3',

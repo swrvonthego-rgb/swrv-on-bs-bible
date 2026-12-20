@@ -67,16 +67,6 @@ window.SOURCES = {
     year: 1851,
     license: "Public domain",
     description: "Brenton's 1851 English translation of the LXX. Readable form of the ancient Greek OT."
-  },
-
-  // STUDY NOTE — curated explanation, always traceable.
-  "AMPLIFIED": {
-    name: "Amplified-style nuance",
-    short: "AMP",
-    color: "#9333EA",
-    category: "study_note",
-    license: "SWRV synthesis — drawn from the approved library, not from any copyrighted Amplified Bible edition.",
-    description: "Curated paraphrase highlighting Hebrew/Greek nuance. SWRV-authored from lexicon sources, not reproduced from the copyrighted Lockman AMP."
   }
 };
 

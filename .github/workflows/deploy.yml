@@ -68,6 +68,10 @@ jobs:
           else
             echo "GOOGLE_CLIENT_ID not set in GitHub secrets - skipping (Google sign-in needs it)"
           fi
+          # Sign in with Apple (all optional; the feature stays off until APPLE_SERVICES_ID is set)
+          for v in APPLE_SERVICES_ID APPLE_TEAM_ID APPLE_KEY_ID APPLE_PRIVATE_KEY APPLE_BUNDLE_ID; do
+            if [ -n "${!v}" ]; then put "$v" "${!v}"; else echo "$v not set in GitHub secrets - skipping"; fi
+          done
           if [ -n "$GOOGLE_CLIENT_SECRET" ]; then
             put GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
           else
@@ -79,6 +83,11 @@ jobs:
           SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          APPLE_SERVICES_ID: ${{ secrets.APPLE_SERVICES_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
+          APPLE_BUNDLE_ID: ${{ secrets.APPLE_BUNDLE_ID }}
 
       # Book of Jubilees is served from R2 (see worker.js's /data/jubilees.js
       # route), not bundled as a static asset (see .assetsignore). git stays

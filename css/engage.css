@@ -107,3 +107,11 @@ mark.swrv-hl-pop{animation:swrvHlPop .7s ease-out;border-radius:3px}
 .woven-chip{flex:0 0 auto;min-width:40px;min-height:36px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}
 .woven-chip.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
 .woven-next{display:block;margin-top:12px;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:800;font-size:14px;cursor:pointer}
+
+/* Sign in with Apple — Apple's required black button style (Human Interface
+   Guidelines), sized to match the existing Google button beneath it. */
+.auth-apple-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:11px 16px;margin-bottom:10px;
+  border-radius:999px;border:1.5px solid #000;background:#000;color:#fff;font:600 14px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;cursor:pointer}
+.auth-apple-btn:hover{background:#1c1c1e}
+.auth-apple-btn:disabled{opacity:.6;cursor:default}
+.auth-apple-btn svg{flex:0 0 auto;margin-top:-2px}

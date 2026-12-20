@@ -111,6 +111,57 @@ async function verifyPassword(password, saltHex, hashHex) {
   return diff === 0;
 }
 
+// ============= Sign in with Apple helpers =============
+// Apple signs its id_token with RS256 keys published at /auth/keys; we verify
+// it with Web Crypto. Token exchange/revocation needs a client_secret: a
+// short-lived ES256 JWT signed with the .p8 key from the Apple Developer portal.
+let APPLE_JWKS = null, APPLE_JWKS_AT = 0;
+async function appleJwks() {
+  if (APPLE_JWKS && Date.now() - APPLE_JWKS_AT < 6 * 3600 * 1000) return APPLE_JWKS;
+  const r = await fetch('https://appleid.apple.com/auth/keys');
+  if (!r.ok) throw new Error('could not fetch Apple keys');
+  APPLE_JWKS = (await r.json()).keys || []; APPLE_JWKS_AT = Date.now();
+  return APPLE_JWKS;
+}
+function b64urlJson(part) { return JSON.parse(utf8Decode(b64urlDecode(part))); }
+async function verifyAppleIdToken(idToken, audiences) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) throw new Error('malformed Apple token');
+  const header = b64urlJson(parts[0]), payload = b64urlJson(parts[1]);
+  const jwk = (await appleJwks()).find(k => k.kid === header.kid);
+  if (!jwk) throw new Error('unknown Apple signing key');
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlDecode(parts[2]), utf8Encode(parts[0] + '.' + parts[1]));
+  if (!ok) throw new Error('bad Apple token signature');
+  if (payload.iss !== 'https://appleid.apple.com') throw new Error('wrong token issuer');
+  if (!audiences.filter(Boolean).includes(payload.aud)) throw new Error('token not issued for this app');
+  if (!payload.exp || payload.exp < nowSec()) throw new Error('Apple token expired');
+  return payload;
+}
+async function appleClientSecret(env, clientId) {
+  if (!env.APPLE_TEAM_ID || !env.APPLE_KEY_ID || !env.APPLE_PRIVATE_KEY) return null;
+  const pem = String(env.APPLE_PRIVATE_KEY).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const iat = nowSec();
+  const head = b64urlEncode(utf8Encode(JSON.stringify({ alg: 'ES256', kid: String(env.APPLE_KEY_ID).trim() })));
+  const body = b64urlEncode(utf8Encode(JSON.stringify({ iss: String(env.APPLE_TEAM_ID).trim(), iat, exp: iat + 300, aud: 'https://appleid.apple.com', sub: clientId })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8Encode(head + '.' + body));
+  return head + '.' + body + '.' + b64urlEncode(new Uint8Array(sig));
+}
+// Exchange the one-time code for a refresh token (needed later to revoke on account deletion).
+async function appleRefreshToken(env, clientId, code) {
+  const secret = await appleClientSecret(env, clientId);
+  if (!secret || !code) return null;
+  const r = await fetch('https://appleid.apple.com/auth/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, client_secret: secret, code, grant_type: 'authorization_code' })
+  });
+  if (!r.ok) return null;
+  const d = await r.json();
+  return d.refresh_token || null;
+}
+
 function uuid() { return crypto.randomUUID(); }
 
 // (TTS voice-persona system — Aura-2/Edge TTS/FreeTTS.org relay, R2 TTS
@@ -159,6 +210,7 @@ export default {
         hasDatabase: !!env.DB,
         hasAuth: !!env.SESSION_SECRET,
         hasGoogleSignIn: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+        hasAppleSignIn: !!env.APPLE_SERVICES_ID,
         timestamp: new Date().toISOString()
       });
     }
@@ -331,6 +383,91 @@ export default {
       }
     }
 
+    // ============= AUTH: SIGN IN WITH APPLE =============
+    // Web: /start redirects to Apple; Apple POSTs back (form_post) to /callback.
+    // Native iOS: the app gets an identityToken from the system sheet and
+    // POSTs it to /native. Either way we verify Apple's signed token ourselves.
+    const APPLE_BUNDLE_ID = String(env.APPLE_BUNDLE_ID || 'com.swrvonthego.bible').trim();
+    async function ensureAppleTable() {
+      if (!env.DB || globalThis.__appleReady) return;
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS apple_accounts (apple_sub TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE, client_id TEXT, refresh_token TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))").run();
+      globalThis.__appleReady = true;
+    }
+    async function appleUser(claims, fullName, clientId, code) {
+      await ensureAppleTable();
+      const sub = claims.sub, email = String(claims.email || '').toLowerCase();
+      const verified = claims.email_verified === true || claims.email_verified === 'true';
+      let link = await env.DB.prepare('SELECT user_id FROM apple_accounts WHERE apple_sub = ?').bind(sub).first();
+      let row = link ? await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(link.user_id).first() : null;
+      if (!row && email && verified) row = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
+      if (!row) {
+        const uid = uuid();
+        // Apple may hide the real address behind a private relay email; that is fine to store.
+        await env.DB.prepare('INSERT INTO users (id, email, name) VALUES (?,?,?)').bind(uid, email || (sub + '@privaterelay.appleid.com'), fullName || null).run();
+        row = { id: uid, email: email, name: fullName || null };
+      } else if (!row.name && fullName) {
+        await env.DB.prepare('UPDATE users SET name = ? WHERE id = ?').bind(fullName, row.id).run();
+        row.name = fullName;
+      }
+      const refresh = await appleRefreshToken(env, clientId, code).catch(() => null);
+      await env.DB.prepare('INSERT INTO apple_accounts (apple_sub, user_id, client_id, refresh_token) VALUES (?,?,?,?) ON CONFLICT(apple_sub) DO UPDATE SET client_id = excluded.client_id, refresh_token = COALESCE(excluded.refresh_token, apple_accounts.refresh_token)')
+        .bind(sub, row.id, clientId, refresh).run();
+      return row;
+    }
+
+    if (url.pathname === '/api/auth/apple/start' && request.method === 'GET') {
+      if (!env.APPLE_SERVICES_ID) {
+        const dest = new URL(url.origin + '/'); dest.searchParams.set('auth_error', 'Sign in with Apple is not set up yet.');
+        return Response.redirect(dest.toString(), 302);
+      }
+      const ts = String(nowSec());
+      const state = ts + '.' + (await hmacHex('apple.' + ts, env.SESSION_SECRET || 'dev-only'));
+      const a = new URL('https://appleid.apple.com/auth/authorize');
+      a.searchParams.set('client_id', String(env.APPLE_SERVICES_ID).trim());
+      a.searchParams.set('redirect_uri', url.origin + '/api/auth/apple/callback');
+      a.searchParams.set('response_type', 'code id_token');
+      a.searchParams.set('response_mode', 'form_post');   // required by Apple when asking for name/email
+      a.searchParams.set('scope', 'name email');
+      a.searchParams.set('state', state);
+      return Response.redirect(a.toString(), 302);
+    }
+
+    if (url.pathname === '/api/auth/apple/callback' && request.method === 'POST') {
+      const back = (q) => { const d = new URL(url.origin + '/'); for (const k in q) d.searchParams.set(k, q[k]); return Response.redirect(d.toString(), 303); };
+      if (!env.APPLE_SERVICES_ID) return back({ auth_error: 'Sign in with Apple is not set up yet.' });
+      if (!env.DB || !env.SESSION_SECRET) return back({ auth_error: 'Account system is not configured yet.' });
+      try {
+        const form = await request.formData();
+        if (form.get('error')) return back({ auth_error: form.get('error') === 'user_cancelled_authorize' ? 'Sign in with Apple was cancelled.' : 'Sign in with Apple failed.' });
+        const [ts, sig] = String(form.get('state') || '').split('.');
+        const good = ts && sig === await hmacHex('apple.' + ts, env.SESSION_SECRET) && (nowSec() - parseInt(ts, 10) < 600);
+        if (!good) return back({ auth_error: 'Sign-in link expired — please try again.' });
+        const clientId = String(env.APPLE_SERVICES_ID).trim();
+        const claims = await verifyAppleIdToken(form.get('id_token'), [clientId]);
+        let fullName = null;
+        try { const u = JSON.parse(form.get('user') || 'null'); if (u && u.name) fullName = [u.name.firstName, u.name.lastName].filter(Boolean).join(' ') || null; } catch (e) {}
+        const row = await appleUser(claims, fullName, clientId, form.get('code'));
+        const token = await issueSession({ id: row.id, email: row.email, name: row.name }, env.SESSION_SECRET);
+        return back({ auth_token: token });
+      } catch (err) {
+        return back({ auth_error: 'Sign in with Apple failed (' + String(err.message || err).slice(0, 100) + ').' });
+      }
+    }
+
+    if (url.pathname === '/api/auth/apple/native' && request.method === 'POST') {
+      if (!env.DB || !env.SESSION_SECRET) return json({ error: 'Account system is not configured yet.' }, 501);
+      try {
+        const b = await request.json();
+        const claims = await verifyAppleIdToken(b.identityToken, [APPLE_BUNDLE_ID, env.APPLE_SERVICES_ID && String(env.APPLE_SERVICES_ID).trim()]);
+        const fullName = [b.givenName, b.familyName].filter(Boolean).join(' ') || null;
+        const row = await appleUser(claims, fullName, claims.aud, b.authorizationCode);
+        const token = await issueSession({ id: row.id, email: row.email, name: row.name }, env.SESSION_SECRET);
+        return json({ token, user: { id: row.id, email: row.email, name: row.name } });
+      } catch (err) {
+        return json({ error: 'Sign in with Apple failed: ' + String(err.message || err).slice(0, 120) }, 401);
+      }
+    }
+
     if (url.pathname === '/api/auth/me' && request.method === 'GET') {
       const session = await requireSession(request);
       if (!session) return json({ error: 'not signed in' }, 401);
@@ -456,6 +593,19 @@ export default {
       if (!env.DB) return json({ error: 'database not configured yet' }, 501);
       try {
         await ensureUserState();
+        // Apple requires revoking Sign in with Apple tokens when an account is deleted.
+        try {
+          const links = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='apple_accounts'").first();
+          if (links) {
+            const a = await env.DB.prepare('SELECT client_id, refresh_token FROM apple_accounts WHERE user_id = ?').bind(session.uid).first();
+            if (a && a.refresh_token && a.client_id) {
+              const secret = await appleClientSecret(env, a.client_id);
+              if (secret) await fetch('https://appleid.apple.com/auth/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ client_id: a.client_id, client_secret: secret, token: a.refresh_token, token_type_hint: 'refresh_token' }) });
+            }
+            await env.DB.prepare('DELETE FROM apple_accounts WHERE user_id = ?').bind(session.uid).run();
+          }
+        } catch (e) { /* never block deletion on Apple's endpoint */ }
         await env.DB.batch([
           env.DB.prepare('DELETE FROM notes WHERE user_id = ?').bind(session.uid),
           env.DB.prepare('DELETE FROM bookmarks WHERE user_id = ?').bind(session.uid),
